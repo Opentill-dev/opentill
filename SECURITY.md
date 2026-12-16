@@ -8,7 +8,7 @@ very welcome and are taken seriously.
 
 ## Supported versions
 
-There is no tagged release yet: only `main` is supported, and fixes land there.
+`v1.0.0-rc.1` is a pre-release. Only `main` is supported, and fixes land there.
 From `v1.0.0`, the latest 1.x release receives security fixes.
 
 ## Reporting a vulnerability

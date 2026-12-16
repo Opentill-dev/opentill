@@ -10,6 +10,10 @@ Pull request numbers refer to the earlier private development repository, so the
 
 ## [1.0.0] - not yet tagged
 
+Tagged once one real mainnet payment has gone through to settled.
+
+## [1.0.0-rc.1] - 2026-12-16
+
 The first public release: a watch-only, non-custodial bitcoin payment processor on
 Cloudflare Workers, for **capped use** (see [Known limitations](#known-limitations)).
 
@@ -38,6 +42,7 @@ Cloudflare Workers, for **capped use** (see [Known limitations](#known-limitatio
 - Scripts and runbooks: provisioning, deployment preflight, checkpoint verification, after-restore steps, `WALLET_ENC_KEY` rotation, signet rehearsal and production deploy guides (#13, #31, #56, #57, #60 to #62).
 - AGPL-3.0-only with a source link in the dashboard and checkout, licence texts in the build (#58).
 - CI: typecheck, tests, D1 migration check, build, dependency audit and a gitleaks scan; Dependabot; pinned actions (#21, #59, #84).
+- Dependency and CodeQL action updates made after the repository became public.
 - Seven AI-assisted audits and reviews, all published in `docs/`. None replaces an independent human audit.
 
 ### Known limitations
