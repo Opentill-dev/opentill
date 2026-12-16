@@ -1,5 +1,5 @@
 // Cron jobs (audit CODE-03, CODE-13, DO-02, RATE-01).
-import { combineRates, parseCoinbaseRates, parseMempoolPrices, type RateQuotes } from '@opentill/core';
+import { combineRates, parseCoinbaseRates, parseMempoolPrices, stripTrailingSlashes, type RateQuotes } from '@opentill/core';
 import type { Env } from './env';
 import { logAlert } from './log';
 import { pruneAudit } from './auth/audit';
@@ -72,9 +72,9 @@ async function fetchQuotes(url: string, parse: (json: unknown) => RateQuotes, fe
  */
 export async function refreshRates(env: Env, now: number, fetchImpl: typeof fetch = fetch): Promise<string[]> {
   const currencies = (env.RATE_CURRENCIES ?? 'USD,EUR').split(',').map((c) => c.trim().toUpperCase()).filter((c) => /^[A-Z]{3}$/.test(c));
-  const coinbase = (env.COINBASE_URL ?? 'https://api.coinbase.com').replace(/\/+$/, '');
+  const coinbase = stripTrailingSlashes(env.COINBASE_URL ?? 'https://api.coinbase.com');
   const [mempool, cb] = await Promise.all([
-    fetchQuotes(`${env.MEMPOOL_URL.replace(/\/+$/, '')}/api/v1/prices`, parseMempoolPrices, fetchImpl),
+    fetchQuotes(`${stripTrailingSlashes(env.MEMPOOL_URL)}/api/v1/prices`, parseMempoolPrices, fetchImpl),
     fetchQuotes(`${coinbase}/v2/exchange-rates?currency=BTC`, parseCoinbaseRates, fetchImpl),
   ]);
   const mempoolSource = new URL(env.MEMPOOL_URL).host;

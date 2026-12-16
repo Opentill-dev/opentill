@@ -8,6 +8,13 @@
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
+/** `url` without its trailing slashes. A loop, not `/\/+$/`: that pattern backtracks quadratically on long runs of slashes. */
+export function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
+
 export interface TxStatus {
   confirmed: boolean;
   block_height?: number;
@@ -198,7 +205,7 @@ export class EsploraClient {
   private readonly timeoutMs: number;
 
   constructor(opts: EsploraClientOptions) {
-    this.baseUrl = opts.baseUrl.replace(/\/+$/, '');
+    this.baseUrl = stripTrailingSlashes(opts.baseUrl);
     this.fetchFn = opts.fetch ?? ((input, init) => fetch(input, init));
     this.timeoutMs = opts.timeoutMs ?? 10_000;
   }

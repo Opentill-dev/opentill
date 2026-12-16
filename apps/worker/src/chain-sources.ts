@@ -14,7 +14,7 @@
 // check and an invoice poll for one address, many invoices needing the same tip), and repeated lookups inside the
 // TTL are answered from memory. Per-invoice address polling is unique per address, so it is NOT reduced by a
 // cache: at scale the answer is a self-hosted Esplora (docs/launch-controls.md, "Scale limits").
-import { EsploraClient, type EsploraTx, type FetchLike, type MerkleProof } from '@opentill/core';
+import { EsploraClient, stripTrailingSlashes, type EsploraTx, type FetchLike, type MerkleProof } from '@opentill/core';
 import type { Env } from './env';
 
 /** Time to live per operation, in ms. */
@@ -201,9 +201,9 @@ export function parseAuthHeader(raw: string | undefined, variable: string): { na
 export function normalizeSourceUrl(raw: string): string {
   try {
     const u = new URL(raw);
-    return `${u.protocol}//${u.host}${u.pathname.replace(/\/+$/, '')}`.toLowerCase();
+    return `${u.protocol}//${u.host}${stripTrailingSlashes(u.pathname)}`.toLowerCase();
   } catch {
-    return raw.trim().replace(/\/+$/, '').toLowerCase();
+    return stripTrailingSlashes(raw.trim()).toLowerCase();
   }
 }
 
