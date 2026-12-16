@@ -23,7 +23,7 @@ describe('Greenfield permissions (CODE-08)', () => {
     const routes = app.routes.filter((r) => r.path.startsWith('/api/v1/stores/') && r.path !== '/api/v1/stores/:storeId/*');
     expect(routes.length).toBeGreaterThan(10);
     for (const r of routes) {
-      const path = r.path.replace(':storeId', STORE).replace(/:[A-Za-z]+/g, 'x').replace('*', 'x');
+      const path = r.path.replace(':storeId', STORE).replace(/:[A-Za-z]+/g, 'x').replace(/\*/g, 'x');
       const method = r.method === 'ALL' ? 'POST' : r.method;
       const res = await h.api(path, { method, ...(method === 'GET' ? {} : { body: '{}' }) });
       const body = (await res.json()) as { code: string };
