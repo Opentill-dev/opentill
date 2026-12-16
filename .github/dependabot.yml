@@ -1,0 +1,25 @@
+# Weekly version updates. Alerts and security updates are GitHub UI settings.
+# cooldown: a version must be at least 7 days old before Dependabot proposes it, so a
+# freshly published malicious release (the usual npm worm pattern) is more likely to be pulled
+# before it reaches a pull request. Security updates for known vulnerabilities ignore the cooldown.
+# Two npm lockfiles: the workspace root, and scripts/ (the review tool, which is never deployed).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: npm
+    directory: /scripts
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

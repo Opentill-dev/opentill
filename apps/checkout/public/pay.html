@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="opentill-config" content="__OPENTILL_CONFIG__">
+  <title>Payment request</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/pay.css">
+  <script src="/static/pay.js" defer></script>
+</head>
+<body class="checkout pay">
+  <a class="skip-link" href="#main">Skip to payment</a>
+  <div class="co-shell">
+    <header class="co-header">
+      <span class="co-avatar" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 11h18"/><path d="M7 15h3"/></svg>
+      </span>
+      <div class="co-header-text">
+        <span id="pay-store" class="co-header-title"></span>
+        <span class="co-header-sub">Pay with bitcoin</span>
+      </div>
+    </header>
+    <main id="main" class="co-main" tabindex="-1" aria-labelledby="pay-title">
+      <noscript><p class="notice notice-warning">This page needs JavaScript.</p></noscript>
+      <p id="pay-state" class="pay-state" role="status" aria-live="polite">Loading…</p>
+      <section id="pay-card" class="pay-card" hidden>
+        <h1 id="pay-title" class="pay-title"></h1>
+        <p id="pay-desc" class="pay-desc"></p>
+        <p id="pay-amount" class="pay-amount"></p>
+        <form id="pay-form" class="pay-form" novalidate>
+          <div id="pay-open" class="pay-open" hidden>
+            <label for="pay-input" class="label">Amount (<span id="pay-currency"></span>)</label>
+            <input id="pay-input" class="input" inputmode="decimal" autocomplete="off" placeholder="0.00">
+          </div>
+          <button id="pay-go" class="pay-go" type="submit">Pay</button>
+        </form>
+        <div id="pay-check" class="pay-check" hidden>
+          <p class="small">One quick check that you are a person, then you go to the payment page.</p>
+          <div id="turnstile-box"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="co-footer"><a href="/source">Source code (AGPL-3.0)</a></footer>
+  </div>
+</body>
+</html>

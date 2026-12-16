@@ -1,0 +1,257 @@
+@import "./base.css";
+
+/* Hosted shopper checkout: a single 390-440 px column (Main and CheckoutPaid artboards),
+   centred on wider screens. Mobile first. */
+body.checkout { background: var(--bg); }
+.co-shell {
+  max-width: 440px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+@media (min-width: 720px) {
+  .co-shell { padding-top: 48px; padding-bottom: 32px; }
+}
+.co-main { display: flex; flex-direction: column; gap: 16px; }
+.co-main:focus { outline: none; }
+
+/* Header: who you are paying. */
+.co-header { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.co-avatar {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--chip); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.co-avatar .icon { width: 18px; height: 18px; }
+.co-header-text { display: flex; flex-direction: column; min-width: 0; }
+.co-header-title { font-weight: 600; font-size: 15px; }
+.co-header-sub { font-size: 12px; color: var(--muted); }
+
+/* The amount. */
+.co-amount { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 2px; text-align: center; }
+.co-amount-main {
+  font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.co-amount-sub { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: baseline; }
+.co-amount-sub .mono { font-size: 13px; }
+.co-amount-label { font-weight: 600; color: var(--text-2); }
+.co-amount-paid { font-size: 12px; color: var(--muted); }
+
+/* Cards. */
+.co-card {
+  background: var(--surface); border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.co-card-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.co-card-body { font-size: 14px; color: var(--text-2); line-height: 1.55; }
+
+/* "Pay with bitcoin": the lazy reveal step (ADR 0008). */
+.co-choose { align-items: stretch; }
+.co-choose-icon, .co-unavailable-icon {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--chip); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.co-choose-icon .icon, .co-unavailable-icon .icon { width: 22px; height: 22px; }
+.co-choose .co-card-title, .co-unavailable .co-card-title { margin-top: -4px; }
+.co-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: var(--text-2); }
+.co-points li { display: flex; gap: 8px; align-items: flex-start; }
+.co-points li::before {
+  content: ''; flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%;
+  background: var(--success-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6b5c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+.turnstile-box { min-height: 65px; display: flex; justify-content: center; }
+
+/* Paying: QR, copy rows, open in wallet. */
+.co-payment { align-items: center; }
+.co-qr {
+  width: 216px; max-width: 100%; aspect-ratio: 1; background: #ffffff; border-radius: 12px; padding: 0;
+  border: 1px solid var(--border);
+}
+.co-qr .qr-svg { display: block; width: 100%; height: 100%; border-radius: 11px; }
+.co-field { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.co-field-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+.co-copy-row {
+  display: flex; align-items: center; gap: 8px; background: var(--inset); border-radius: var(--radius-control);
+  padding: 4px 4px 4px 12px;
+}
+.co-copy-value {
+  flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.45; padding: 8px 0;
+  overflow-wrap: anywhere; word-break: break-all; user-select: all;
+}
+.co-address { font-size: 12.5px; }
+.co-copy-btn {
+  flex: none; height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-small);
+  background: var(--surface); color: var(--accent); font-weight: 600; font-size: 13px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow);
+}
+.co-copy-btn:hover { color: var(--accent-hover); }
+.co-copy-btn .icon { width: 15px; height: 15px; }
+.co-copy-link { align-self: center; font-size: 13px; }
+.co-hint { font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+.co-payment .co-hint { margin-top: -4px; }
+
+/* Paid. */
+.co-paid { align-items: center; text-align: center; padding: 36px 24px 28px; gap: 14px; }
+.co-paid-check {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--success-bg); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.co-paid-check .icon { width: 30px; height: 30px; stroke-width: 2.4; }
+.co-paid-title { font-size: 28px; }
+.co-paid-body { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+.co-receipt {
+  width: 100%; margin: 8px 0 0; padding-top: 18px; border-top: 1px solid var(--border);
+  display: grid; gap: 10px; font-size: 13px; text-align: left;
+}
+.co-receipt > div { display: flex; justify-content: space-between; gap: 12px; }
+.co-receipt dt { color: var(--muted); }
+.co-receipt dd { margin: 0; font-weight: 600; text-align: right; }
+.co-receipt dd.mono { font-weight: 500; }
+
+/* Unavailable (kill switch, paused store, no address can be issued): calm, generic. */
+.co-unavailable .co-unavailable-icon { background: var(--neutral-bg); color: var(--muted); }
+
+.co-error { font-size: 14px; }
+
+/* Live status: dot, title, countdown; then the four-step track. */
+.co-status { display: flex; flex-direction: column; gap: 12px; padding: 0 4px; }
+.co-status-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.co-status-live { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.co-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--muted); }
+.co-status-title { font-weight: 600; font-size: 14px; }
+.co-status-body { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.co-status-body:empty { display: none; }
+.co-countdown-row { margin: 0; flex: none; }
+.co-countdown { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.co-countdown.countdown-low { color: var(--danger-fg); font-weight: 500; }
+
+.status-neutral .co-dot { background: var(--muted); }
+.status-progress .co-dot, .status-waiting .co-dot { background: var(--accent); }
+.status-waiting .co-dot, .status-progress .co-dot { animation: co-pulse 1.6s ease-in-out infinite; }
+.status-success .co-dot { background: var(--accent); }
+.status-warning .co-dot { background: var(--warning-fg); }
+.status-danger .co-dot { background: var(--danger-fg); }
+@keyframes co-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* A state the shopper has to act on (expired, late, partial, review, invalid): a tinted panel. */
+.co-status.is-notice { padding: 14px 16px; border-radius: var(--radius-panel); }
+.co-status.is-notice .co-status-title { font-size: 15px; }
+.co-status.is-notice .co-status-body { color: inherit; opacity: 0.9; font-size: 14px; }
+.co-status.tone-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+.co-status.tone-warning { background: var(--warning-bg); color: var(--warning-fg); }
+.co-status.tone-danger { background: var(--danger-bg); color: var(--danger-fg); }
+.co-status.is-notice .co-dot { background: currentColor; animation: none; }
+/* Paid: the card says it; the line stays for screen readers only. */
+.co-status.is-silent .co-progress, .co-status.is-silent .co-note { display: none; }
+.co-status.is-quiet .co-status-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.co-progress { display: flex; flex-direction: column; gap: 10px; }
+.co-track { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.co-track-fill { height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width 400ms ease; }
+.co-steps {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  font-size: 11px; color: var(--muted);
+}
+.co-steps li:last-child { text-align: right; }
+.co-steps li:nth-child(2), .co-steps li:nth-child(3) { text-align: center; }
+.co-steps li.is-done { color: var(--accent); font-weight: 500; }
+.co-steps li[aria-current="step"] { color: var(--accent); font-weight: 700; }
+.co-return { display: flex; flex-direction: column; gap: 8px; align-items: stretch; margin-top: 12px; }
+.co-return[hidden] { display: none; }
+.co-return .co-note { text-align: center; }
+.co-note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.co-footer {
+  margin-top: auto; display: flex; justify-content: center; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--faint); padding-top: 8px;
+}
+.co-footer .icon { width: 12px; height: 12px; }
+.co-footer .source-link { color: inherit; }
+.banner { text-align: center; }
+
+/* Receipt: print only the paid card. */
+.co-print { align-self: center; }
+@media print {
+  body { background: #fff !important; }
+  .co-footer, .co-status, .co-return, .co-print, .co-error, #another-method, header, .banner { display: none !important; }
+  .co-paid { box-shadow: none; border: 1px solid #999; color: #000; }
+}
+
+/* Phones: the wallet button comes right after the QR; copy fields follow. */
+@media (max-width: 719px) {
+  .co-payment .co-qr { order: 0; }
+  .co-payment #open-wallet { order: 1; }
+  .co-payment .co-field { order: 2; }
+  .co-payment .co-copy-link { order: 3; }
+  .co-payment .co-hint { order: 4; }
+}
+
+/* Store logo in the header (plan item 10). */
+.co-avatar { overflow: hidden; position: relative; }
+.co-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+
+/* Price-lock chip under the amount: the countdown stays in view while the QR is on screen. */
+.co-timer {
+  margin-top: 6px; padding: 3px 12px; border-radius: 999px; background: var(--chip); color: var(--text-2);
+  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.co-timer.countdown-low { background: var(--warning-bg); color: var(--warning-fg); }
+@media (min-width: 720px) { .co-qr { width: 240px; } }
+
+/* ---- Polish pass: depth, a soft brand glow, QR frame, motion (all off under prefers-reduced-motion). ---- */
+body.checkout {
+  background:
+    radial-gradient(52rem 26rem at 50% -9rem, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.co-card {
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(20, 32, 29, 0.05), 0 18px 40px -22px rgba(20, 32, 29, 0.22);
+}
+.co-amount-main { font-size: clamp(38px, 11vw, 46px); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.co-amount-sub { letter-spacing: 0.01em; }
+.co-header-title { letter-spacing: -0.005em; }
+.co-avatar { box-shadow: 0 0 0 1px var(--border); }
+
+/* The QR sits in a framed well with accent corner marks, like a scanner viewfinder. */
+.co-payment .co-qr { position: relative; margin: 10px 0 6px; box-shadow: 0 0 0 1px var(--border), 0 10px 24px -14px rgba(20, 32, 29, 0.35); }
+.co-payment .co-qr::after {
+  content: ''; position: absolute; inset: -9px; border-radius: 18px; pointer-events: none;
+  --m: var(--accent);
+  background:
+    linear-gradient(var(--m), var(--m)) top left / 22px 3px no-repeat, linear-gradient(var(--m), var(--m)) top left / 3px 22px no-repeat,
+    linear-gradient(var(--m), var(--m)) top right / 22px 3px no-repeat, linear-gradient(var(--m), var(--m)) top right / 3px 22px no-repeat,
+    linear-gradient(var(--m), var(--m)) bottom left / 22px 3px no-repeat, linear-gradient(var(--m), var(--m)) bottom left / 3px 22px no-repeat,
+    linear-gradient(var(--m), var(--m)) bottom right / 22px 3px no-repeat, linear-gradient(var(--m), var(--m)) bottom right / 3px 22px no-repeat;
+  border-radius: 6px; opacity: 0.85;
+}
+.btn-primary { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent) 70%, transparent); transition: transform 0.08s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+.btn-primary:active { transform: translateY(1px); box-shadow: none; }
+.co-copy-btn { transition: transform 0.08s ease, color 0.15s ease; }
+.co-copy-btn:active { transform: scale(0.97); }
+
+/* Phones: the wallet button stays reachable while the shopper reads the address. */
+@media (max-width: 719px) {
+  .co-payment #open-wallet {
+    position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 2;
+    box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+}
+
+/* Motion. */
+@keyframes co-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes co-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes co-draw { to { stroke-dashoffset: 0; } }
+.co-card:not([hidden]), .co-amount:not([hidden]) { animation: co-rise 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.co-paid-check { animation: co-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.co-paid-check path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: co-draw 0.45s 0.2s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .co-paid-check path { stroke-dashoffset: 0; }
+}
+@media print {
+  body.checkout { background: #fff !important; }
+  .co-card { animation: none !important; box-shadow: none; }
+  .co-paid-check, .co-paid-check path { animation: none !important; }
+  .co-paid-check path { stroke-dashoffset: 0; }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@opentill/checkout",
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Hosted shopper checkout and merchant dashboard (static assets served by the worker).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@opentill/core": "*",
+    "@simplewebauthn/browser": "^14.0.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
+    "esbuild": "^0.28.0",
+    "jsdom": "^31.0.1",
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.65.2",
+    "qrcode": "^1.5.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 808" width="1200" height="808" role="img" aria-labelledby="t d">
+<title id="t">Opentill roadmap</title>
+<desc id="d">Done: core, API, login, launch controls, dashboard, shop page, payment links, emails, signet rehearsal. Now: tiny mainnet payments on the operator's own store. Next: one merchant with a hard cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server.</desc>
+<rect width="1200" height="808" rx="14" fill="#0F1715"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="36" y="56" font-size="26" font-weight="700" fill="#EAF0EE">Opentill roadmap</text>
+<text x="36" y="82" font-size="14" fill="#9AACA6">1.0 release candidate, for capped use. Each stage starts when the one before meets its exit criteria.</text>
+<line x1="36" y1="130" x2="1164" y2="130" stroke="#2B3A36" stroke-width="2"/>
+<line x1="36" y1="130" x2="324" y2="130" stroke="#2BB59B" stroke-width="3"/>
+<circle cx="44" cy="130" r="8" fill="#2BB59B" stroke="#2BB59B" stroke-width="2"/>
+<path d="M40 130 l3 3 l5 -6" fill="none" stroke="#0F1715" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="114" font-size="17" font-weight="700" fill="#EAF0EE">Done</text>
+<rect x="36" y="156" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="156" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="178" font-size="13.5" font-weight="400" fill="#EAF0EE">Non-custodial core: watch-only</text>
+<text x="52" y="197" font-size="13.5" font-weight="400" fill="#EAF0EE">wallets, two-source chain check</text>
+<rect x="36" y="224" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="224" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="246" font-size="13.5" font-weight="400" fill="#EAF0EE">Anchored header chain and reorg</text>
+<text x="52" y="265" font-size="13.5" font-weight="400" fill="#EAF0EE">watch</text>
+<rect x="36" y="292" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="292" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="314" font-size="13.5" font-weight="400" fill="#EAF0EE">Greenfield-compatible API and</text>
+<text x="52" y="333" font-size="13.5" font-weight="400" fill="#EAF0EE">signed webhooks</text>
+<rect x="36" y="360" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="360" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="382" font-size="13.5" font-weight="400" fill="#EAF0EE">Passkey login, roles and protected</text>
+<text x="52" y="401" font-size="13.5" font-weight="400" fill="#EAF0EE">wallet change</text>
+<rect x="36" y="428" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="428" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="450" font-size="13.5" font-weight="400" fill="#EAF0EE">Launch controls, health routes,</text>
+<text x="52" y="469" font-size="13.5" font-weight="400" fill="#EAF0EE">final audit</text>
+<rect x="36" y="496" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="496" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="518" font-size="13.5" font-weight="400" fill="#EAF0EE">Dashboard, checkout redesign,</text>
+<text x="52" y="537" font-size="13.5" font-weight="400" fill="#EAF0EE">point of sale</text>
+<rect x="36" y="564" width="264" height="39" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="564" width="4" height="39" rx="2" fill="#2BB59B"/>
+<text x="52" y="586" font-size="13.5" font-weight="400" fill="#EAF0EE">Shop page and payment links</text>
+<rect x="36" y="613" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="613" width="4" height="58" rx="2" fill="#2BB59B"/>
+<text x="52" y="635" font-size="13.5" font-weight="400" fill="#EAF0EE">Owner and shopper email</text>
+<text x="52" y="654" font-size="13.5" font-weight="400" fill="#EAF0EE">notifications</text>
+<rect x="36" y="681" width="264" height="39" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="36" y="681" width="4" height="39" rx="2" fill="#2BB59B"/>
+<text x="52" y="703" font-size="13.5" font-weight="400" fill="#EAF0EE">Signet rehearsal (stage 1)</text>
+<line x1="324" y1="130" x2="384" y2="130" stroke="#2BB59B" stroke-width="3"/>
+<circle cx="332" cy="130" r="8" fill="#2BB59B" stroke="#2BB59B" stroke-width="2"/>
+<text x="324" y="114" font-size="17" font-weight="700" fill="#EAF0EE">Now</text>
+<rect x="324" y="156" width="264" height="39" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="324" y="156" width="4" height="39" rx="2" fill="#F0A04B"/>
+<text x="340" y="178" font-size="13.5" font-weight="600" fill="#EAF0EE">Stage 2 (now)</text>
+<rect x="324" y="205" width="264" height="77" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="324" y="205" width="4" height="77" rx="2" fill="#F0A04B"/>
+<text x="340" y="227" font-size="13.5" font-weight="400" fill="#EAF0EE">Tiny mainnet payments on the</text>
+<text x="340" y="246" font-size="13.5" font-weight="400" fill="#EAF0EE">operator&#x27;s own store, with</text>
+<text x="340" y="265" font-size="13.5" font-weight="400" fill="#EAF0EE">manual invoice approval</text>
+<rect x="324" y="292" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="324" y="292" width="4" height="58" rx="2" fill="#F0A04B"/>
+<text x="340" y="314" font-size="13.5" font-weight="400" fill="#EAF0EE">Gate for 1.0.0: one real payment</text>
+<text x="340" y="333" font-size="13.5" font-weight="400" fill="#EAF0EE">through to settled</text>
+<circle cx="620" cy="130" r="8" fill="#0F1715" stroke="#9AACA6" stroke-width="2"/>
+<text x="612" y="114" font-size="17" font-weight="700" fill="#EAF0EE">Next</text>
+<rect x="612" y="156" width="264" height="77" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="612" y="156" width="4" height="77" rx="2" fill="#2B3A36"/>
+<text x="628" y="178" font-size="13.5" font-weight="400" fill="#EAF0EE">Stage 3: one merchant with a hard</text>
+<text x="628" y="197" font-size="13.5" font-weight="400" fill="#EAF0EE">invoice cap</text>
+<circle cx="908" cy="130" r="8" fill="#0F1715" stroke="#9AACA6" stroke-width="2"/>
+<text x="900" y="114" font-size="17" font-weight="700" fill="#EAF0EE">Later</text>
+<rect x="900" y="156" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="900" y="156" width="4" height="58" rx="2" fill="#2B3A36"/>
+<text x="916" y="178" font-size="13.5" font-weight="400" fill="#EAF0EE">Stage 4: raise limits, then</text>
+<text x="916" y="197" font-size="13.5" font-weight="400" fill="#EAF0EE">public onboarding</text>
+<rect x="900" y="224" width="264" height="77" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="900" y="224" width="4" height="77" rx="2" fill="#2B3A36"/>
+<text x="916" y="246" font-size="13.5" font-weight="400" fill="#EAF0EE">Remaining audit findings, key</text>
+<text x="916" y="265" font-size="13.5" font-weight="400" fill="#EAF0EE">rotation and loss tooling, own</text>
+<text x="916" y="284" font-size="13.5" font-weight="400" fill="#EAF0EE">chain source</text>
+<rect x="900" y="311" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="900" y="311" width="4" height="58" rx="2" fill="#2B3A36"/>
+<text x="916" y="333" font-size="13.5" font-weight="400" fill="#EAF0EE">Lightning through Nostr Wallet</text>
+<text x="916" y="352" font-size="13.5" font-weight="400" fill="#EAF0EE">Connect</text>
+<rect x="900" y="379" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="900" y="379" width="4" height="58" rx="2" fill="#2B3A36"/>
+<text x="916" y="401" font-size="13.5" font-weight="400" fill="#EAF0EE">Silent Payments (BIP352) as a</text>
+<text x="916" y="420" font-size="13.5" font-weight="400" fill="#EAF0EE">receive option</text>
+<rect x="900" y="447" width="264" height="58" rx="8" fill="#16221F" stroke="#2B3A36"/>
+<rect x="900" y="447" width="4" height="58" rx="2" fill="#2B3A36"/>
+<text x="916" y="469" font-size="13.5" font-weight="400" fill="#EAF0EE">MCP server and agent payments,</text>
+<text x="916" y="488" font-size="13.5" font-weight="400" fill="#EAF0EE">more languages</text>
+<text x="36" y="780" font-size="12.5" fill="#9AACA6">Detail and exit criteria: docs/deployment.md, section 10 (staged go-live plan).</text>
+</g></svg>

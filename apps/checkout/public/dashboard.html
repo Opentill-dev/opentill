@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="opentill-config" content="__OPENTILL_CONFIG__">
+  <title>Dashboard</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script src="/static/theme.js"></script>
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body class="dash">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="dash-shell">
+    <nav class="sidebar" aria-label="Main">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span id="brand-name" class="brand-name"></span>
+      </div>
+      <div id="store-card" class="store-card">
+        <span id="store-card-title" class="store-card-title">Not signed in</span>
+        <span id="store-card-sub" class="store-card-sub">Watch-only · on-chain</span>
+        <div id="store-switch-wrap" class="store-switch" hidden>
+          <label for="store-switch" class="sr-only">Store</label>
+          <select id="store-switch" class="select select-small"></select>
+        </div>
+        <span id="user-email" class="store-card-sub"></span>
+        <button id="sidebar-signout" class="btn-text btn-forget" type="button" hidden>Sign out</button>
+      </div>
+      <ul id="sidebar-nav" class="nav-list" hidden>
+        <li><a class="nav-link" href="#invoices" data-view="invoices">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Invoices</a></li>
+        <li><a class="nav-link" href="#pos" data-view="pos">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h6"/></svg>Point of sale</a></li>
+        <li><a class="nav-link" href="#wallet" data-view="wallet">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 012-2h12v4"/><path d="M4 7v11a2 2 0 002 2h14V9H6a2 2 0 01-2-2z"/><path d="M16 14.5h.01"/></svg>Wallet</a></li>
+        <li><a class="nav-link" href="#webhooks" data-view="webhooks">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Webhooks</a></li>
+        <li data-owner-only><a class="nav-link" href="#activity" data-view="activity">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity</a></li>
+        <li><a class="nav-link" href="#settings" data-view="settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</a></li>
+        <li class="nav-sub"><a class="nav-link" href="#security" data-view="security">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>Security</a></li>
+        <li class="nav-sub" data-owner-only><a class="nav-link" href="#api-keys" data-view="api-keys">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l2 2"/></svg>API keys</a></li>
+      </ul>
+      <div class="theme-switch" id="theme-switch">
+        <span class="theme-label" id="theme-label">Theme</span>
+        <div class="theme-seg" role="group" aria-labelledby="theme-label" aria-label="Theme">
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Auto</button>
+        </div>
+      </div>
+      <p class="sidebar-foot">Watch-only: no private keys, no custody.</p>
+    </nav>
+
+    <main id="main" class="dash-main" tabindex="-1">
+      <div class="page-head">
+        <h1 id="view-title" class="page-title">Dashboard</h1>
+        <p id="view-sub" class="page-sub"></p>
+      </div>
+      <noscript><p class="notice notice-warning">This page needs JavaScript.</p></noscript>
+      <div id="store-paused" class="notice notice-warning" role="status" hidden>
+        <p class="notice-title">This store is paused</p>
+        <p class="notice-body">The operator has disabled new invoices and payments for this store. Payments to addresses already given out are still watched and settled.</p>
+      </div>
+
+      <!-- Sign in (ADR 0011): a passkey, or an email link. Both run Turnstile first. -->
+      <section id="signin-view" class="view" aria-labelledby="signin-title" hidden>
+        <div class="panel connect-panel">
+          <h2 id="signin-title" class="panel-title">Sign in to your store</h2>
+          <div id="signin-unavailable" class="notice notice-warning" hidden>
+            <p class="notice-title">Sign-in is not configured here</p>
+            <p class="notice-body">The operator of this service has not finished setting up merchant sign-in.</p>
+          </div>
+          <div id="signin-methods" class="signin-methods">
+            <button id="signin-passkey" class="btn btn-primary btn-wide" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l2 2"/></svg>
+              Sign in with a passkey
+            </button>
+            <p id="signin-passkey-note" class="muted small">Your passkey stays on your device or password manager; nothing secret is sent here.</p>
+            <p id="signin-or" class="divider"><span>or</span></p>
+            <form id="signin-email-form" class="form" autocomplete="on">
+              <label for="signin-email">Email me a sign-in link</label>
+              <div class="input-row">
+                <input id="signin-email" name="email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="you@shop.example" required>
+                <button id="signin-email-send" class="btn" type="submit">Email me a link</button>
+              </div>
+              <p class="muted small">The link works once, for 15 minutes, in this browser only.</p>
+            </form>
+            <div id="signin-turnstile" class="turnstile-slot"></div>
+          </div>
+          <div id="signin-state" role="status" aria-live="polite"></div>
+        </div>
+        <p class="muted small signin-foot">No password, ever. Plugins and scripts use API keys, which owners create under Settings, API keys.</p>
+      </section>
+
+      <!-- "This was not me" (LOGINFIX-02): the link in the passkey-added and new-recovery-codes mails opens this page
+           (#notme=<token>). Opening it does nothing; only the button sends the request. It can only reduce access. -->
+      <section id="notme-view" class="view" aria-labelledby="notme-title" hidden>
+        <div class="panel connect-panel">
+          <h2 id="notme-title" class="panel-title">Was a passkey or recovery code added without you?</h2>
+          <div id="notme-ask" class="form">
+            <p class="muted">You opened the "this was not me" link from an email about a new passkey or new recovery codes. If you did not do that, lock the account now. This is what happens:</p>
+            <ul class="muted small list">
+              <li>Passkeys and recovery codes added in the last few days are removed. Older ones stay.</li>
+              <li>Everyone is signed out, on every device.</li>
+              <li>Any wallet change that is waiting for its cooldown is cancelled.</li>
+              <li>Every owner of your stores gets an email about it.</li>
+            </ul>
+            <p class="muted small">This only takes access away: it signs nobody in and adds nothing. Afterwards sign in with an older passkey, or with an email link and then add a new passkey.</p>
+            <div class="row">
+              <button id="notme-confirm" class="btn btn-danger" type="button">Yes, this was not me: lock the account</button>
+              <button id="notme-cancel" class="btn" type="button">No, this was me</button>
+            </div>
+          </div>
+          <div id="notme-state" role="status" aria-live="polite"></div>
+          <div id="notme-done" class="row" hidden><button id="notme-signin" class="btn btn-primary" type="button">Go to sign-in</button></div>
+        </div>
+      </section>
+
+      <!-- First run after an email link: add a passkey. -->
+      <section id="firstrun-view" class="view" aria-labelledby="firstrun-title" hidden>
+        <div class="panel connect-panel">
+          <h2 id="firstrun-title" class="panel-title">Add a passkey to your account</h2>
+          <p class="muted">You signed in with an email link. A passkey (Face ID, Touch ID, Windows Hello, your phone or a security key) is faster and cannot be phished. You need one to connect or change the wallet, add webhooks or create API keys: an email link is not enough for those, because whoever reads your mailbox could use it.</p>
+          <form id="firstrun-form" class="form">
+            <label for="firstrun-name">Name it, so you recognise it later</label>
+            <input id="firstrun-name" type="text" maxlength="60" placeholder="MacBook, iPhone, YubiKey…" autocomplete="off">
+            <div class="row">
+              <button class="btn btn-primary" type="submit">Add a passkey</button>
+              <button id="firstrun-later" class="btn" type="button">Not now</button>
+            </div>
+            <p id="firstrun-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- Point of sale: a keypad that creates an ordinary invoice and shows its QR large. -->
+      <section id="pos-view" class="view" aria-labelledby="view-title" hidden>
+        <div id="pos-entry" class="pos">
+          <p id="pos-display" class="pos-display" aria-live="polite">0</p>
+          <div class="pos-pad"><button type="button" class="pos-key" data-pos-key="1" aria-label="1">1</button><button type="button" class="pos-key" data-pos-key="2" aria-label="2">2</button><button type="button" class="pos-key" data-pos-key="3" aria-label="3">3</button><button type="button" class="pos-key" data-pos-key="4" aria-label="4">4</button><button type="button" class="pos-key" data-pos-key="5" aria-label="5">5</button><button type="button" class="pos-key" data-pos-key="6" aria-label="6">6</button><button type="button" class="pos-key" data-pos-key="7" aria-label="7">7</button><button type="button" class="pos-key" data-pos-key="8" aria-label="8">8</button><button type="button" class="pos-key" data-pos-key="9" aria-label="9">9</button><button type="button" class="pos-key" data-pos-key="." aria-label="Decimal point">.</button><button type="button" class="pos-key" data-pos-key="0" aria-label="0">0</button><button type="button" class="pos-key" data-pos-key="back" aria-label="Delete last digit">⌫</button></div>
+          <label for="pos-note" class="sr-only">Note (optional)</label>
+          <input id="pos-note" class="input" type="text" maxlength="120" placeholder="Note (optional), for example Coffee x2" autocomplete="off">
+          <div class="row"><button id="pos-charge" class="btn btn-primary pos-charge" type="button" disabled>Charge</button><button id="pos-clear" class="btn" type="button">Clear</button></div>
+          <p id="pos-state" class="small" role="status" aria-live="polite"></p>
+        </div>
+        <div id="pos-sale" class="pos pos-sale" hidden>
+          <p id="pos-sale-amount" class="pos-display"></p>
+          <p id="pos-sale-ref" class="muted small"></p>
+          <div id="pos-sale-qr" class="pos-qr-wrap"></div>
+          <p id="pos-sale-status" class="pos-status" role="status" aria-live="polite" data-tone="waiting"></p>
+          <div class="row"><span id="pos-sale-copy"></span><button id="pos-new" class="btn btn-primary" type="button">New sale</button></div>
+        </div>
+      </section>
+
+      <!-- Invoices (Invoices artboard). The "Ask your store" assistant panel of the design is not shipped:
+           it needs the MCP server, which is not built yet. Add it here when it exists; never a fake chat. -->
+      <section id="invoices-view" class="view" aria-labelledby="view-title" hidden>
+        <form id="inv-filters" class="toolbar" role="search">
+          <label for="inv-search" class="sr-only">Search invoices</label>
+          <input id="inv-search" class="input-search" type="search" placeholder="Search ID, amount or order" title="Type to filter this page. Press Enter on an order ID to search all invoices." spellcheck="false" autocomplete="off">
+          <label for="inv-status" class="sr-only">Status</label>
+          <select id="inv-status" class="select"></select>
+          <div class="segmented" role="group" aria-label="Created">
+            <button type="button" class="seg" data-range="all" aria-pressed="true">All time</button>
+            <button type="button" class="seg" data-range="today" aria-pressed="false">Today</button>
+            <button type="button" class="seg" data-range="7d" aria-pressed="false">7 days</button>
+            <button type="button" class="seg" data-range="30d" aria-pressed="false">30 days</button>
+          </div>
+          <button id="inv-export" class="btn" type="button">Export CSV (on screen)</button>
+          <button id="inv-new" class="btn btn-primary" type="button" aria-expanded="false" aria-controls="new-invoice" hidden>New invoice</button>
+          <button id="inv-refresh" class="btn btn-icon" type="button" aria-label="Refresh invoices">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+          </button>
+        </form>
+        <div id="inv-message" aria-live="polite"></div>
+        <section id="new-invoice" class="panel" aria-labelledby="new-invoice-title" hidden>
+          <div class="panel-head">
+            <h2 id="new-invoice-title" class="panel-title">New invoice</h2>
+            <button id="new-invoice-close" class="btn btn-small" type="button">Close</button>
+          </div>
+          <form id="new-invoice-form" class="form form-grid" novalidate>
+            <div class="field">
+              <label for="ni-amount">Amount</label>
+              <input id="ni-amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="25.00" required>
+            </div>
+            <div class="field">
+              <label for="ni-currency">Currency</label>
+              <input id="ni-currency" type="text" list="ni-currencies" autocomplete="off" spellcheck="false" maxlength="5" required>
+              <datalist id="ni-currencies"><option value="USD"></option><option value="EUR"></option><option value="GBP"></option><option value="BTC"></option><option value="SATS"></option></datalist>
+            </div>
+            <div class="field">
+              <label for="ni-order">Order ID <span class="muted">(optional)</span></label>
+              <input id="ni-order" type="text" autocomplete="off" maxlength="100" placeholder="Your own reference">
+            </div>
+            <div class="field">
+              <label for="ni-expiry">Minutes to pay <span class="muted">(optional)</span></label>
+              <input id="ni-expiry" type="text" inputmode="numeric" autocomplete="off" placeholder="Store default">
+            </div>
+            <div class="field field-wide">
+              <label for="ni-item">Item or description <span class="muted">(optional)</span></label>
+              <input id="ni-item" type="text" autocomplete="off" maxlength="200">
+            </div>
+            <div class="field field-wide">
+              <label for="ni-email">Buyer email <span class="muted">(optional, saved with the invoice, not emailed)</span></label>
+              <input id="ni-email" type="email" autocomplete="off" maxlength="200">
+            </div>
+            <div class="field field-wide">
+              <label for="ni-redirect">Return address after payment <span class="muted">(optional; a site you allowed in Settings)</span></label>
+              <input id="ni-redirect" type="url" autocomplete="off" maxlength="500" placeholder="https://shop.example.com/thanks">
+              <label class="check"><input id="ni-redirect-auto" type="checkbox"> Send the shopper there automatically once paid</label>
+            </div>
+            <div class="row field-wide">
+              <button id="ni-submit" class="btn btn-primary" type="submit">Create invoice</button>
+            </div>
+            <p id="ni-state" class="small field-wide" role="status" aria-live="polite"></p>
+          </form>
+          <div id="ni-result" aria-live="polite"></div>
+        </section>
+        <div class="table-card">
+          <table class="table">
+            <caption class="sr-only">Invoices, newest first. Choose an invoice to see its details.</caption>
+            <thead><tr><th scope="col">Invoice</th><th scope="col">Created</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody id="inv-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="inv-count" class="muted small" aria-live="polite"></span>
+          <div class="row">
+            <button id="inv-prev" class="btn btn-small" type="button">Previous</button>
+            <button id="inv-next" class="btn btn-small" type="button">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wallet (Connect artboard, on-chain only: the Lightning / NWC step is not offered, ADR 0006). -->
+      <section id="wallet-view" class="view" aria-labelledby="view-title" hidden>
+        <div class="wallet-grid">
+          <div class="wallet-main">
+            <section class="panel" aria-labelledby="wallet-title">
+              <div class="panel-head">
+                <h2 id="wallet-title" class="panel-title">On-chain wallet</h2>
+                <span class="muted small">Read-only public key</span>
+              </div>
+              <div id="wallet-status" aria-live="polite"></div>
+              <div id="wallet-entry" class="wallet-entry" hidden>
+                <h3 id="wallet-entry-title" class="subhead">Paste your xpub or descriptor</h3>
+                <p id="wallet-entry-note" class="muted small"></p>
+                <form id="wallet-form" class="form">
+                  <label for="wallet-input">Extended public key (xpub / zpub) or output descriptor</label>
+                  <div class="input-row">
+                    <textarea id="wallet-input" rows="2" required spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="zpub6r… or wpkh([fingerprint/84h/0h/0h]xpub…/0/*)"></textarea>
+                    <button id="wallet-check" class="btn" type="submit">Check address</button>
+                  </div>
+                  <p id="wallet-detected" class="muted small" hidden></p>
+                </form>
+                <div id="wallet-result" aria-live="polite"></div>
+              </div>
+            </section>
+
+            <section id="gap" class="panel" aria-labelledby="gap-title">
+              <div class="panel-head">
+                <h2 id="gap-title" class="panel-title">Wallet gap limit</h2>
+                <button id="gap-load" class="btn btn-small" type="button">Refresh</button>
+              </div>
+              <p class="muted small">No address is issued more than this many indexes past the last confirmed payment, so every payment lands where your wallet looks. Addresses are never reused, so abandoned ones keep counting until a payment confirms past them.</p>
+              <div id="gap-result" aria-live="polite"></div>
+              <form id="gap-form" class="form form-inline" hidden>
+                <label for="gap-wallet">Which wallet do you use?</label>
+                <select id="gap-wallet" class="select">
+                  <option value="">Choose a wallet</option>
+                  <option value="sparrow">Sparrow</option>
+                  <option value="electrum">Electrum</option>
+                  <option value="nunchuk">Nunchuk</option>
+                  <option value="bluewallet">BlueWallet</option>
+                  <option value="exodus">Exodus</option>
+                  <option value="other">Other</option>
+                </select>
+                <p id="gap-wallet-hint" class="small" role="status" aria-live="polite"></p>
+                <label for="gap-input">New gap limit (1 to 1000). Raise it in your wallet first.</label>
+                <div class="row">
+                  <input id="gap-input" type="number" inputmode="numeric" min="1" max="1000" step="1" required>
+                  <button class="btn btn-primary" type="submit">Save gap limit</button>
+                </div>
+                <p id="gap-save-state" class="small" role="status" aria-live="polite"></p>
+              </form>
+            </section>
+          </div>
+
+          <aside class="reassure" aria-labelledby="reassure-title">
+            <span class="reassure-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>
+            </span>
+            <h2 id="reassure-title" class="reassure-title">We never see your private keys.</h2>
+            <p class="reassure-lede">Payments go straight to your wallet.</p>
+            <ul class="reassure-list">
+              <li>A public key can only <strong>watch and derive addresses</strong>. It cannot spend.</li>
+              <li>No funds ever pass through this service, so there is nothing here to freeze or lose.</li>
+              <li>Every invoice gets a fresh address. Addresses are never reused.</li>
+              <li>Changing the wallet needs a passkey or recovery code, a signature by the current wallet (or, if it cannot sign, an email confirmation with a longer wait) and a waiting period with alerts to every owner, so a stolen sign-in cannot redirect payments quietly.</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Webhooks: list, create, update, disable (REV-37) and deliveries with redelivery (REV-08). -->
+      <section id="webhooks-view" class="view" aria-labelledby="view-title" hidden>
+        <section class="panel" aria-labelledby="wh-list-title">
+          <div class="panel-head">
+            <h2 id="wh-list-title" class="panel-title">Endpoints</h2>
+            <button id="wh-add" class="btn btn-primary btn-small" type="button" data-owner-only>Add webhook</button>
+          </div>
+          <div id="wh-list" aria-live="polite"></div>
+        </section>
+
+        <section id="wh-editor" class="panel" aria-labelledby="wh-editor-title" hidden>
+          <h2 id="wh-editor-title" class="panel-title">Add webhook</h2>
+          <form id="wh-form" class="form">
+            <label for="wh-url">Endpoint URL (https)</label>
+            <input id="wh-url" type="url" required spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://shop.example.com/hooks/payments">
+            <fieldset class="fieldset">
+              <legend>Events</legend>
+              <label class="check"><input id="wh-events-all" type="radio" name="wh-events" value="all" checked> All events</label>
+              <label class="check"><input id="wh-events-some" type="radio" name="wh-events" value="some"> Only these:</label>
+              <div id="wh-event-list" class="check-grid"></div>
+            </fieldset>
+            <label class="check"><input id="wh-enabled" type="checkbox" checked> Enabled</label>
+            <div class="row">
+              <button id="wh-save" class="btn btn-primary" type="submit">Save webhook</button>
+              <button id="wh-cancel" class="btn" type="button">Cancel</button>
+            </div>
+            <p id="wh-form-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <div id="wh-secret" class="panel panel-highlight" role="status" hidden></div>
+
+        <section id="wh-deliveries" class="panel" aria-labelledby="wh-del-title" hidden>
+          <div class="panel-head">
+            <h2 id="wh-del-title" class="panel-title">Deliveries</h2>
+            <form id="wh-del-form" class="row">
+              <label for="wh-status" class="sr-only">Show deliveries</label>
+              <select id="wh-status" class="select">
+                <option value="">All deliveries</option>
+                <option value="failed">Failed</option>
+                <option value="pending">Pending</option>
+                <option value="delivered">Delivered</option>
+              </select>
+            </form>
+          </div>
+          <p class="muted small">Failed deliveries stay listed after their last retry and can be sent again.</p>
+          <div id="wh-result" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- Settings: invoice cap and confirmations (REV-36), the connection, what is not available yet. -->
+      <section id="settings-view" class="view" aria-labelledby="view-title" hidden>
+        <section id="limits" class="panel" aria-labelledby="limits-title">
+          <div class="panel-head">
+            <h2 id="limits-title" class="panel-title">Invoice limits</h2>
+            <button id="limits-load" class="btn btn-small" type="button">Refresh</button>
+          </div>
+          <div id="limits-result" aria-live="polite"></div>
+          <form id="limits-form" class="form form-inline" hidden>
+            <label for="limits-input">Largest invoice, in sats</label>
+            <div class="row">
+              <input id="limits-input" type="text" inputmode="numeric" required spellcheck="false" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Save limit</button>
+            </div>
+            <p id="limits-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="redirects" class="panel" aria-labelledby="redirects-title">
+          <div class="panel-head">
+            <h2 id="redirects-title" class="panel-title">Return addresses</h2>
+          </div>
+          <p class="muted small">After paying, the checkout can offer a link back to your shop. Your shop's software may only ask for an address on a site listed here; any other address is refused when the invoice is created. Only an owner can change this list, and every owner is emailed when it changes.</p>
+          <div id="redirects-result" aria-live="polite"></div>
+          <form id="redirects-form" class="form" hidden>
+            <label for="redirects-input">Sites, one per line (like https://shop.example.com)</label>
+            <textarea id="redirects-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <div class="row"><button class="btn btn-primary" type="submit">Save sites</button></div>
+            <p id="redirects-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="approval" class="panel" aria-labelledby="approval-title">
+          <div class="panel-head">
+            <h2 id="approval-title" class="panel-title">Invoice approval</h2>
+          </div>
+          <p class="muted small">With approval on, every new invoice waits for an owner to approve or decline it here. The shopper sees a waiting message and cannot pay until you approve, and you can change the amount when you do (for instance to add shipping). An invoice nobody decides expires after the hours set below. Only an owner can change this, it needs a passkey or recovery code, and every owner is emailed when it changes. Invoices already waiting stay waiting if you turn it off.</p>
+          <div id="approval-result" aria-live="polite"></div>
+          <form id="approval-form" class="form" hidden>
+            <fieldset class="fieldset">
+              <legend>New invoices</legend>
+              <label class="check"><input id="approval-off" type="radio" name="approval-mode" value="off"> Open straight away</label>
+              <label class="check"><input id="approval-manual" type="radio" name="approval-mode" value="manual"> Wait for an owner to approve each one</label>
+            </fieldset>
+            <label for="approval-hours">Hours an invoice may wait for a decision</label>
+            <input id="approval-hours" type="number" inputmode="numeric" min="1" max="720" step="1">
+            <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
+            <p id="approval-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="autoreveal" class="panel" aria-labelledby="autoreveal-title">
+          <div class="panel-head">
+            <h2 id="autoreveal-title" class="panel-title">Automatic payment address</h2>
+          </div>
+          <p class="muted small">Off by default: the shopper taps "Show payment address" first. With this on, the checkout page shows the QR on its own once its bot check passes, which is quicker. Every shown address uses one slot of your wallet's gap limit, and a link preview or crawler that runs scripts can use slots without anyone paying, so leave it off for links posted publicly. Only an owner can change this, and it needs a passkey or recovery code.</p>
+          <div id="autoreveal-result" aria-live="polite"></div>
+          <form id="autoreveal-form" class="form" hidden>
+            <label class="check"><input id="autoreveal-input" type="checkbox"> Show the payment address without a click</label>
+            <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
+            <p id="autoreveal-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="notify" class="panel" aria-labelledby="notify-title">
+          <div class="panel-head">
+            <h2 id="notify-title" class="panel-title">Email notifications</h2>
+          </div>
+          <p class="muted small">Choose which payment emails Opentill sends. Mails to your store's owners carry the order reference, amount and a link to the dashboard, never an address or transaction. A shopper receipt goes only to the buyer email you put on the invoice, once per invoice, and is off by default. Only an owner can change this.</p>
+          <div id="notify-result" aria-live="polite"></div>
+          <form id="notify-form" class="form" hidden>
+            <label class="check"><input id="notify-paid" type="checkbox"> Owners: a payment was received</label>
+            <label class="check"><input id="notify-attention" type="checkbox"> Owners: an invoice needs attention (partial, late or reorged payment)</label>
+            <label class="check"><input id="notify-expired" type="checkbox"> Owners: an invoice expired unpaid</label>
+            <label class="check"><input id="notify-receipt" type="checkbox"> Shoppers: send a receipt when a buyer email is on the invoice</label>
+            <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
+            <p id="notify-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="shop" class="panel" aria-labelledby="shop-title-h">
+          <div class="panel-head">
+            <h2 id="shop-title-h" class="panel-title">Shop page</h2>
+          </div>
+          <p class="muted small">A public page with your price list at a web address you choose. A shopper taps an item, passes a quick bot check, and lands on a normal payment page for your price. The shopper never types an amount. Prices are in your store currency. Leave the address empty to switch the page off. Only an owner can change this.</p>
+          <div id="shop-result" aria-live="polite"></div>
+          <form id="shop-form" class="form" hidden>
+            <label for="shop-slug" class="label">Web address</label>
+            <div class="row"><span id="shop-prefix" class="muted small"></span><input id="shop-slug" class="input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="my-shop"></div>
+            <ul id="shop-rows" class="shop-rows"></ul>
+            <div class="row"><button id="shop-add" class="btn btn-small" type="button">Add item</button></div>
+            <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
+            <p id="shop-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="payreq" class="panel" aria-labelledby="payreq-title-h">
+          <div class="panel-head">
+            <h2 id="payreq-title-h" class="panel-title">Payment requests</h2>
+          </div>
+          <p class="muted small">A payment request is a link you send to one customer or post for many: a title, a note, and either a fixed amount or an amount the payer types. Each payment on it becomes a normal invoice. Amounts are in your store currency. You can set an expiry and close a request at any time; invoices already made keep working. Only an owner can create or close them.</p>
+          <div id="payreq-result" aria-live="polite"></div>
+          <ul id="payreq-list" class="payreq-list"></ul>
+          <form id="payreq-form" class="form" hidden>
+            <label for="payreq-title" class="label">Title</label>
+            <input id="payreq-title" class="input" type="text" maxlength="80" autocomplete="off" placeholder="Deposit for order 42">
+            <label for="payreq-desc" class="label">Note (optional)</label>
+            <textarea id="payreq-desc" class="input" maxlength="300" rows="2"></textarea>
+            <label for="payreq-amount" class="label">Amount (leave empty to let the payer choose)</label>
+            <input id="payreq-amount" class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="25.00">
+            <label for="payreq-days" class="label">Expires after (days, optional)</label>
+            <input id="payreq-days" class="input" type="text" inputmode="numeric" autocomplete="off" placeholder="30">
+            <div class="row"><button class="btn btn-primary" type="submit">Create payment request</button></div>
+            <p id="payreq-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="branding" class="panel" aria-labelledby="branding-title">
+          <div class="panel-head">
+            <h2 id="branding-title" class="panel-title">Checkout look</h2>
+          </div>
+          <p class="muted small">Your shoppers see your store name, and optionally your logo and brand colour, on the payment page. The logo is a PNG, JPEG or WebP of at most 32 KB (a small square works best). Only an owner can change this.</p>
+          <div id="branding-result" aria-live="polite"></div>
+          <form id="branding-form" class="form" hidden>
+            <label for="branding-color">Brand colour</label>
+            <div class="row">
+              <input id="branding-color" type="color" value="#0b6b5c">
+              <label class="check"><input id="branding-color-on" type="checkbox"> Use this colour</label>
+            </div>
+            <label for="branding-logo">Logo</label>
+            <input id="branding-logo" type="file" accept="image/png,image/jpeg,image/webp">
+            <label class="check"><input id="branding-logo-remove" type="checkbox"> Remove the current logo</label>
+            <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
+            <p id="branding-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="conn-title">
+          <h2 id="conn-title" class="panel-title">Account</h2>
+          <div id="conn-detail"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="missing-title">
+          <h2 id="missing-title" class="panel-title">Not available here yet</h2>
+          <ul class="muted small list">
+            <li>Inviting people to the store from the dashboard (your operator adds owners and viewers).</li>
+            <li>Lightning (on-chain only for now).</li>
+            <li>Asking questions about your store from a chat (planned with the MCP server).</li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- Activity (ADR 0011): the store's audit log, owners only. -->
+      <section id="activity-view" class="view" aria-labelledby="view-title" hidden>
+        <div class="toolbar">
+          <button id="act-refresh" class="btn btn-small" type="button">Refresh</button>
+        </div>
+        <div id="act-message" aria-live="polite"></div>
+        <div class="table-card">
+          <table class="table">
+            <caption class="sr-only">Activity, newest first</caption>
+            <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Who</th><th scope="col">Result</th></tr></thead>
+            <tbody id="act-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><span class="muted small">Entries are kept for 400 days and cannot be edited.</span><button id="act-more" class="btn btn-small" type="button" hidden>Load older</button></div>
+      </section>
+
+      <!-- Settings → Security (ADR 0011). -->
+      <section id="security-view" class="view" aria-labelledby="view-title" hidden>
+        <div id="sec-hold" aria-live="polite"></div>
+        <section class="panel" aria-labelledby="pk-title">
+          <div class="panel-head"><h2 id="pk-title" class="panel-title">Passkeys</h2></div>
+          <p class="muted small">Sign in and confirm sensitive changes with any of these. Add one on each device you use, or a synced one in your password manager.</p>
+          <div id="pk-list" aria-live="polite"></div>
+          <form id="pk-add-form" class="form form-inline">
+            <label for="pk-name">Add a passkey</label>
+            <div class="row">
+              <input id="pk-name" type="text" maxlength="60" placeholder="Name, e.g. iPhone" autocomplete="off">
+              <button class="btn btn-primary" type="submit">Add passkey</button>
+            </div>
+            <p id="pk-add-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="panel" aria-labelledby="rc-title">
+          <div class="panel-head">
+            <h2 id="rc-title" class="panel-title">Recovery codes</h2>
+            <button id="rc-generate" class="btn btn-small" type="button">Generate new codes</button>
+          </div>
+          <p class="muted small">If you lose your passkeys, sign in with an email link and use a recovery code to confirm adding a new passkey. Each works once. A new set replaces the old one.</p>
+          <div id="rc-state" aria-live="polite"></div>
+          <div id="rc-codes"></div>
+        </section>
+        <section class="panel" aria-labelledby="sess-title">
+          <div class="panel-head">
+            <h2 id="sess-title" class="panel-title">Where you are signed in</h2>
+            <button id="signout-all" class="btn btn-small btn-danger" type="button">Sign out everywhere</button>
+          </div>
+          <p class="muted small">A session ends after 30 minutes without activity and after 12 hours at most.</p>
+          <div id="sess-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- Settings → API keys (ADR 0011), owners only. -->
+      <section id="api-keys-view" class="view" aria-labelledby="view-title" hidden>
+        <section class="panel" aria-labelledby="key-list-title">
+          <h2 id="key-list-title" class="panel-title">Keys</h2>
+          <div id="key-list" aria-live="polite"></div>
+        </section>
+        <div id="key-created" class="panel panel-highlight" role="status" hidden></div>
+        <section class="panel" aria-labelledby="key-new-title">
+          <h2 id="key-new-title" class="panel-title">Create a key</h2>
+          <form id="key-form" class="form">
+            <label for="key-label">Name</label>
+            <input id="key-label" type="text" maxlength="60" placeholder="WooCommerce shop" autocomplete="off">
+            <fieldset class="fieldset">
+              <legend>Permissions (this store only). No key can ever change the wallet.</legend>
+              <div id="key-perms" class="check-list"></div>
+            </fieldset>
+            <div class="row"><button class="btn btn-primary" type="submit">Create key</button></div>
+            <p id="key-form-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </section>
+      <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+      <footer class="dash-footer"><a class="source-link" href="/source" rel="noopener">Source code (AGPL-3.0)</a></footer>
+    </main>
+
+    <aside id="drawer" class="drawer" aria-labelledby="drawer-title" hidden>
+      <div class="drawer-head">
+        <div>
+          <h2 id="drawer-title" class="drawer-title">Invoice</h2>
+          <p id="drawer-sub" class="mono small muted"></p>
+        </div>
+        <button id="drawer-close" class="btn btn-icon" type="button" aria-label="Close invoice details">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <!-- "Confirm it is you" (step-up, ADR 0011): opened by the page when the server asks for it. -->
+    <div id="stepup" class="modal" role="dialog" aria-modal="true" aria-labelledby="stepup-title" hidden>
+      <div class="modal-card">
+        <h2 id="stepup-title" class="panel-title">Confirm it is you</h2>
+        <p id="stepup-lead" class="small"></p>
+        <div class="row"><button id="stepup-passkey" class="btn btn-primary" type="button">Use your passkey</button></div>
+        <form id="stepup-recovery" class="form">
+          <label for="stepup-code">Or a recovery code</label>
+          <div class="row">
+            <input id="stepup-code" type="text" autocomplete="one-time-code" spellcheck="false" autocapitalize="off" placeholder="xxxxx-xxxxx">
+            <button class="btn" type="submit">Use code</button>
+          </div>
+        </form>
+        <div class="row"><button id="stepup-email" class="btn btn-primary" type="button" hidden>Email me a confirmation link</button></div>
+        <p id="stepup-state" class="small" role="status" aria-live="polite"></p>
+        <div class="row row-end"><button id="stepup-cancel" class="btn" type="button">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,282 @@
+name = "opentill"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+# Replace placeholder ids after creating the resources:
+#   wrangler d1 create opentill
+#   wrangler kv namespace create RATES
+#   wrangler queues create opentill-webhooks
+# Secret (never in this file): wrangler secret put WALLET_ENC_KEY
+#   (base64 of 32 random bytes, AES-256-GCM key for wallet configs)
+# Secret (never in this file): wrangler secret put TURNSTILE_SECRET
+#   (Turnstile widget secret key; without it Turnstile-gated routes return 503.
+#   Local dev: put Cloudflare's always-pass test secret
+#   1x0000000000000000000000000000000AA in .dev.vars)
+# Secret (never in this file): wrangler secret put SESSION_PEPPER
+#   (base64 of at least 32 random bytes: openssl rand -base64 32. Keys the HMAC of
+#   session ids, email link tokens, recovery codes and CSRF tokens (ADR 0011). Without
+#   it merchant sign-in answers 503. Rotating it signs everyone out and voids open
+#   links and recovery codes.)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "opentill"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "RATES"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Optional shared chain-data cache (REV-34, docs/launch-controls.md). Uncomment after
+#   wrangler kv namespace create CHAIN_CACHE
+# [[kv_namespaces]]
+# binding = "CHAIN_CACHE"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[[queues.producers]]
+binding = "WEBHOOKS"
+queue = "opentill-webhooks"
+
+# Webhook delivery (ADR 0009). Failed deliveries are retried with backoff
+# (msg.retry), never acked; max_retries must match MAX_DELIVERY_ATTEMPTS - 1
+# in src/webhook-consumer.ts. A message that exhausts its retries goes to the
+# dead-letter queue (create it first: wrangler queues create opentill-webhooks-dlq);
+# its delivery stays `failed` in D1 and can be redelivered via the API (REV-08).
+[[queues.consumers]]
+queue = "opentill-webhooks"
+max_batch_size = 10
+max_retries = 10
+dead_letter_queue = "opentill-webhooks-dlq"
+
+[[durable_objects.bindings]]
+name = "INVOICE"
+class_name = "InvoiceObject"
+
+[[durable_objects.bindings]]
+name = "ALLOCATOR"
+class_name = "AddressAllocatorObject"
+
+# Shared verified header chain (ADR 0010).
+[[durable_objects.bindings]]
+name = "HEADER_CHAIN"
+class_name = "HeaderChainObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["InvoiceObject"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["AddressAllocatorObject"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["HeaderChainObject"]
+
+# Email for merchant sign-in links and security alerts (ADR 0011, docs/deployment.md "Email"):
+# Cloudflare Email Service. Onboard the sending domain first (Workers Paid; Email Sending is
+# in beta), then uncomment and set EMAIL_FROM in [vars]. Without it: passkey sign-in still
+# works, email links and wallet CHANGES are unavailable (connecting a first wallet works).
+# [[send_email]]
+# name = "EMAIL"
+
+# Invoice creation rate limits (audit IDX-03, DOS-01; ADR 0007). Counters are
+# per Cloudflare location and approximate. period must be 10 or 60 seconds.
+# namespace_id is a positive integer (as a string) unique in your account;
+# workers sharing a namespace_id share counters. Tune limit for busy stores.
+[[ratelimits]]
+name = "INVOICE_RATE_LIMIT_PER_KEY"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "INVOICE_RATE_LIMIT_PER_STORE"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Merchant invoice list (GET /api/v1/stores/:id/invoices) per API key; a page reads up to
+# 100 invoice objects. Fails open (authenticated, read-only, own store only).
+[[ratelimits]]
+name = "INVOICE_LIST_RATE_LIMIT_PER_KEY"
+namespace_id = "1009"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+# Merchant webhook redeliveries per store (REV-08); fails closed.
+[[ratelimits]]
+name = "WEBHOOK_REDELIVER_RATE_LIMIT_PER_STORE"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Webhook create/update/disable per store (REV-37); fails closed.
+[[ratelimits]]
+name = "WEBHOOK_ADMIN_RATE_LIMIT_PER_STORE"
+namespace_id = "1007"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# /health/chain, /health/webhooks, /health/sources and /health/config per client IP, one shared budget (REV-42);
+# fails open (the answers are cached or free anyway).
+[[ratelimits]]
+name = "HEALTH_RATE_LIMIT_PER_IP"
+namespace_id = "1006"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# GET /api/v1/api-keys/current (a shop's connection check) per client IP. The route sits outside any store, so
+# the key alone decides the answer; this bounds the D1 reads a stranger can cause. Fails open (nothing scarce).
+[[ratelimits]]
+name = "API_KEY_INFO_RATE_LIMIT_PER_IP"
+namespace_id = "1014"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Public checkout address reveals (ADR 0008, ADR 0005 "Residual risk", REV-30).
+# Addresses are never reused, so a reveal that is never paid keeps its slot in
+# the wallet gap limit: both bindings FAIL CLOSED (a missing or failing binding
+# refuses the reveal with 503). The route is also Turnstile-gated and has exact
+# hourly budgets per store and per shopper in the allocator (REVEAL_BUDGET_*).
+# Per client IP, checked before Turnstile:
+[[ratelimits]]
+name = "CHECKOUT_RATE_LIMIT_PER_IP"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Per store, a burst brake (key reveal:<storeId>), checked after Turnstile:
+[[ratelimits]]
+name = "CHECKOUT_REVEAL_RATE_LIMIT_PER_STORE"
+namespace_id = "1005"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+# Workers Logs (REV-35): without this nothing the Worker logs is kept, and every alert
+# in docs/launch-controls.md depends on the logs. head_sampling_rate 1 keeps every line;
+# lower it only if the volume costs too much, and never below 1 for the alert lines
+# (they are rare). Retention is set by your plan; export with Logpush for longer.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# Public checkout status polling per client IP (the page polls with backoff). Fails open;
+# the route spends nothing scarce and invoice ids are unguessable.
+[[ratelimits]]
+name = "CHECKOUT_STATUS_RATE_LIMIT_PER_IP"
+namespace_id = "1008"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+# Merchant sign-in (ADR 0011). Sign-in routes per client IP (passkey options/verify, email
+# link request/consume, GET /auth/session): FAIL CLOSED (Turnstile also guards the two that
+# start a sign-in).
+[[ratelimits]]
+name = "AUTH_RATE_LIMIT_PER_IP"
+namespace_id = "1010"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Email link requests per address (key: HMAC of the address): fails closed. A D1 cap of 5
+# links per user per hour applies on top.
+[[ratelimits]]
+name = "MAGIC_LINK_RATE_LIMIT_PER_EMAIL"
+namespace_id = "1011"
+  [ratelimits.simple]
+  limit = 2
+  period = 60
+
+# Signed-in dashboard requests per user: reads fail open, writes fail closed.
+[[ratelimits]]
+name = "SESSION_RATE_LIMIT_PER_USER"
+namespace_id = "1012"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+# Wallet preview, connect and change routes per store (each derives addresses): fails closed.
+[[ratelimits]]
+name = "WALLET_RATE_LIMIT_PER_STORE"
+namespace_id = "1013"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Hosted checkout and merchant dashboard (apps/checkout, built by `npm run build -w
+# @opentill/checkout` before the worker is deployed). Scripts and styles under /static/
+# are served straight from the assets; the pages /i/:invoiceId and /dashboard are served
+# by the worker (src/pages.ts), which adds the CSP and the public config.
+[assets]
+directory = "../checkout/dist"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# Header-chain tuning (ADR 0010). HEADER_SYNC_BATCH: headers per sync run, default
+# 20 (a run costs about 4 + this many subrequests; the free plan allows 50, so use
+# 10 or less there). HEADER_CHAIN_RESET: set to a new value ONLY to reset the
+# chain to its checkpoint after a reorg deeper than 20 blocks (see the ADR).
+# HEADER_SYNC_BATCH = "20"
+# Hourly reveal budgets (ADR 0005). Unset: per store half the store's wallet gap
+# limit (at least 10), per shopper (client IP) 5. Raising them weakens the
+# defence against abandoned reveals using up the wallet gap limit.
+# REVEAL_BUDGET_PER_STORE_HOUR = "10"
+# REVEAL_BUDGET_PER_SHOPPER_HOUR = "5"
+# The two chain-data sources (REV-34). Any Esplora-compatible base URL works, for example
+# your own electrs/esplora; keep them on DIFFERENT operators and never the same URL (the
+# Worker refuses to check invoices if both name one source). Optional per-source secrets
+# MEMPOOL_AUTH_HEADER / BLOCKSTREAM_AUTH_HEADER ("Header-Name: value") via wrangler secret put.
+MEMPOOL_URL = "https://mempool.space"
+BLOCKSTREAM_URL = "https://blockstream.info"
+# Kill switch (REV-36): "1" makes invoice creation and the address reveal answer 503; status
+# reads and webhook delivery keep working. A per-store switch is stores.disabled in D1.
+MAINTENANCE = "0"
+# Launch limits (REV-36), all optional:
+# MAX_INVOICE_SATS_CEILING = "100000000"            # most a key with canmodifystoresettings can raise a store's cap to
+# CONFIRMATION_TIERS = "0:2,1000000:3,10000000:6"   # minSats:confirmations; only raises a store's own setting
+# WEBHOOK_ALLOWED_PORTS = "8443"                    # extra https ports for webhook URLs (default 443 only)
+# PROOF_TX_BUDGET = "10"                            # transactions proven per invoice check (3 or less on the free plan)
+# CHAIN_CACHE_DISABLED = "1"                        # debugging only: turn the chain-data cache off
+# Secret (never in this file): wrangler secret put HEALTH_TOKEN  (unlocks the detail of /health/chain)
+PUBLIC_BASE_URL = "https://pay.example.com"
+# Bitcoin network of this deployment: "mainnet" or "testnet". Wallets for the
+# other network are refused (CODE-09).
+NETWORK = "mainnet"
+# Fiat currencies the cron prices (two sources must agree within 2%; a rate
+# older than 10 minutes is refused).
+RATE_CURRENCIES = "USD,EUR,GBP,CAD,CHF,AUD,JPY"
+# Wallet changes (ADDR-01, ADR 0011): hours an APPROVED change waits before it takes effect;
+# at least 24 is honoured. During the cooldown every owner is alerted and can cancel.
+WALLET_CHANGE_COOLDOWN_HOURS = "72"
+# New sign-in factors (a passkey just enrolled, recovery codes just generated) cannot confirm a wallet change
+# request, its email approval, removing a passkey or generating recovery codes for this many hours
+# (ADR 0011). At least 24; a lower value is refused by preflight and ignored by the code.
+NEW_FACTOR_HOLD_HOURS = "72"
+# Kill switch for wallet connect/change from the dashboard: "false" turns both off (501).
+# Unset/"true": on while SESSION_PEPPER and TURNSTILE_SECRET are set (a change also needs email).
+# WALLET_CHANGE_REQUESTS_ENABLED = "true"
+# Sender for the EMAIL binding, on a domain onboarded to Cloudflare Email Service:
+# EMAIL_FROM = "Opentill <no-reply@pay.example.com>"
+# Public Turnstile site key for browser forms (the secret is TURNSTILE_SECRET).
+# Replace with your widget's key. Cloudflare's test keys only work when
+# PUBLIC_BASE_URL is localhost (CODE-18).
+TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+# Where /source (linked from the checkout and dashboard footers) sends users: AGPL-3.0 section 13. Unset means the
+# upstream repository. If you run a modified version, set it to the public repository of your version.
+# SOURCE_URL = "https://github.com/you/your-fork"

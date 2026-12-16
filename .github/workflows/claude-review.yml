@@ -1,0 +1,71 @@
+name: Claude review
+
+# An automatic second pair of eyes on pull requests, billed to the Claude API key in the
+# ANTHROPIC_API_KEY repository secret (a key scoped to a workspace). Without it the job does nothing.
+# It runs when a pull request is opened, reopened or marked ready, not on every push (cost),
+# and by hand for any pull request: Actions > Claude review > Run workflow.
+# It is advice only: it cannot push, approve or merge, and it does not replace reading the diff.
+# The rules it reviews against are REVIEW.md (if present) and CONTRIBUTING.md on the base branch.
+# The reviewer is a Claude Agent SDK run with read-only tools (Read, Grep, Glob) on the checkout, capped at
+# REVIEW_MAX_TURNS turns and REVIEW_MAX_USD dollars per review (defaults in scripts/claude-review.mjs).
+# Its one dependency is pinned in scripts/package.json and scripts/package-lock.json.
+# The guard covers hostile content (the pull request's files, diff, title and description), not a hostile
+# branch: on a pull_request run this workflow, the scripts and the lockfile come from the branch and run
+# next to the key. Hence same-repo pull requests only, a key made for this repository, a cap per review.
+# When bumping the SDK version, re-check that Grep and Glob do not follow a symlinked directory out of the
+# checkout (true of 0.3.337) and that the guard still sees every tool call.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number (merged ones too)
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude review
+    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - if: env.HAS_KEY != 'true'
+        run: echo "::notice::No ANTHROPIC_API_KEY secret; review skipped."
+      - if: env.HAS_KEY == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # By hand: the script comes from the chosen branch, the reviewed files from the pull request.
+      - if: env.HAS_KEY == 'true' && github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+          fetch-depth: 1
+          persist-credentials: false
+      # The scripts come from the first checkout. --ignore-scripts: no install script of any package runs.
+      - if: env.HAS_KEY == 'true'
+        run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
+      - if: env.HAS_KEY == 'true'
+        run: node scripts/claude-review.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          FILES_DIR: ${{ github.event_name == 'workflow_dispatch' && 'pr-head' || '.' }}
+          BASE_REF: main

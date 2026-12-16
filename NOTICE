@@ -1,0 +1,27 @@
+Opentill
+Copyright (C) 2026 MrCryptHODL and Opentill contributors
+
+Licensed under the GNU Affero General Public License, version 3 only. See LICENSE.
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+As an additional option, the code samples in docs/integrator-guide.md may also
+be used under the Zero-Clause BSD License (SPDX: 0BSD). The text is in that file.
+
+For use of the project name and logo, see TRADEMARKS.md.
+
+This repository includes or ships the following third-party material:
+
+Fonts, served by the hosted checkout and dashboard (apps/checkout), copied at
+build time from the @fontsource npm packages (Latin subset, WOFF2):
+
+- Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- Space Grotesk, Copyright 2020 The Space Grotesk Project Authors
+  (https://github.com/floriankarsten/space-grotesk)
+- JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+
+All three are licensed under the SIL Open Font License, Version 1.1. The full
+license texts are in apps/checkout/fonts/ (OFL-Inter.txt, OFL-SpaceGrotesk.txt,
+OFL-JetBrainsMono.txt) and are deployed next to the font files under
+/static/fonts/.

@@ -1,0 +1,9 @@
+{
+  "name": "claude-review-deps",
+  "private": true,
+  "description": "Dependencies of scripts/claude-review.mjs only. Installed with: npm ci --prefix scripts --ignore-scripts",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.337"
+  }
+}

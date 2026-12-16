@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Security problems go through private reporting, not here** (see SECURITY.md).
+        Never paste API keys, webhook secrets, `WALLET_ENC_KEY` or other secrets. An xpub or descriptor identifies a wallet's addresses: leave it out unless it is a throwaway testnet wallet.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      multiple: true
+      options:
+        - Worker / API
+        - Hosted checkout
+        - Merchant dashboard
+        - Core (descriptors, state machine, chain verification)
+        - Scripts (provision, preflight)
+        - Docs
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options:
+        - testnet / signet / regtest
+        - mainnet
+        - local dev only
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Relevant log lines (redact ids you consider private) or screenshots.
+      render: text

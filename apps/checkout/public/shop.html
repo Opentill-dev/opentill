@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="opentill-config" content="__OPENTILL_CONFIG__">
+  <title>Shop</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/shop.css">
+  <script src="/static/shop.js" defer></script>
+</head>
+<body class="checkout shop">
+  <a class="skip-link" href="#main">Skip to items</a>
+  <div class="co-shell">
+    <header class="co-header">
+      <span class="co-avatar" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5L5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0 2.7 2.7 0 005.3 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></svg>
+      </span>
+      <div class="co-header-text">
+        <span id="shop-title" class="co-header-title"></span>
+        <span class="co-header-sub">Pay with bitcoin</span>
+      </div>
+    </header>
+    <main id="main" class="co-main" tabindex="-1" aria-labelledby="page-title">
+      <h1 id="page-title" class="sr-only">Items for sale</h1>
+      <noscript><p class="notice notice-warning">This page needs JavaScript.</p></noscript>
+      <p id="shop-state" class="shop-state" role="status" aria-live="polite">Loading…</p>
+      <ul id="shop-items" class="shop-items" hidden></ul>
+      <div id="shop-check" class="shop-check" hidden>
+        <p class="small">One quick check that you are a person, then you go to the payment page.</p>
+        <div id="turnstile-box"></div>
+      </div>
+    </main>
+    <footer class="co-footer"><a href="/source">Source code (AGPL-3.0)</a></footer>
+  </div>
+</body>
+</html>

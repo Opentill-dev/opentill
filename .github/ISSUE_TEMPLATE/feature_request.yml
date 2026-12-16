@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest an idea or an integration.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the roadmap in the README first. Features that would make the service hold funds or spending keys are out of scope: it stays watch-only.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How you would like it to work. For API changes, say whether BTCPay Greenfield has an equivalent.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and privacy considerations
+      description: Anything this could change about keys, addresses, payment verification, webhooks or what the public routes reveal.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

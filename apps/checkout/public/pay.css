@@ -1,0 +1,18 @@
+@import "./checkout.css";
+
+/* Payment request page: one card with a title, a note, the amount and a Pay button. */
+.pay-state { text-align: center; color: var(--text-2); padding: 24px 0; }
+.pay-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.pay-title { font-size: 20px; margin: 0; overflow-wrap: anywhere; }
+.pay-desc { margin: 0; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pay-amount { margin: 0; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pay-form { display: flex; flex-direction: column; gap: 12px; }
+.pay-open { display: flex; flex-direction: column; gap: 6px; }
+.pay-go {
+  appearance: none; border: 0; cursor: pointer; border-radius: 12px; min-height: 48px; padding: 0 18px;
+  background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 16px;
+}
+.pay-go:hover { background: var(--accent-hover); }
+.pay-go:disabled { opacity: 0.55; cursor: default; }
+.pay-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pay-check { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }

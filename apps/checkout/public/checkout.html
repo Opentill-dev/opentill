@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="opentill-config" content="__OPENTILL_CONFIG__">
+  <title>Pay with bitcoin</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/checkout.css">
+  <script src="/static/checkout.js" defer></script>
+</head>
+<body class="checkout">
+  <a class="skip-link" href="#main">Skip to payment</a>
+  <div class="co-shell">
+    <header class="co-header">
+      <span id="header-avatar" class="co-avatar" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5L5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0 2.7 2.7 0 005.3 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></svg>
+      </span>
+      <div class="co-header-text">
+        <span id="header-title" class="co-header-title"></span>
+        <span id="header-sub" class="co-header-sub"></span>
+      </div>
+    </header>
+
+    <p id="network-banner" class="banner" role="note" hidden></p>
+
+    <main id="main" class="co-main" tabindex="-1" aria-labelledby="page-title">
+      <h1 id="page-title" class="sr-only">Pay with bitcoin</h1>
+      <noscript><p class="notice notice-warning">This page needs JavaScript to show your payment details.</p></noscript>
+
+      <section id="amounts" class="co-amount" aria-label="Amount" hidden>
+        <p id="amount-fiat" class="co-amount-main"></p>
+        <p class="co-amount-sub">
+          <span id="amount-btc-label" class="co-amount-label" hidden></span>
+          <span id="amount-sats" class="mono"></span><span class="co-sep" aria-hidden="true">·</span><span id="amount-btc" class="mono"></span>
+        </p>
+        <p id="amount-timer" class="co-timer" hidden></p>
+        <p id="paid-row" class="co-amount-paid" hidden><span id="amount-paid-label"></span> <span id="amount-paid" class="mono"></span></p>
+      </section>
+
+      <section id="choose" class="co-card co-choose" aria-labelledby="choose-title" hidden>
+        <span class="co-choose-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>
+        </span>
+        <h2 id="choose-title" class="co-card-title"></h2>
+        <p id="choose-body" class="co-card-body"></p>
+        <ul class="co-points">
+          <li id="choose-point1"></li>
+          <li id="choose-point2"></li>
+        </ul>
+        <div id="turnstile-box" class="turnstile-box" hidden></div>
+        <button id="choose-button" type="button" class="btn btn-primary btn-block"></button>
+      </section>
+
+      <section id="payment" class="co-card co-payment" aria-labelledby="payment-title" hidden>
+        <h2 id="payment-title" class="sr-only"></h2>
+        <div id="qr" class="co-qr"></div>
+        <div class="co-field">
+          <span id="address-label" class="co-field-label"></span>
+          <div class="co-copy-row">
+            <code id="address" class="co-copy-value co-address" aria-labelledby="address-label"></code>
+            <button id="copy-address" type="button" class="co-copy-btn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/></svg>
+              <span id="copy-address-text"></span>
+            </button>
+          </div>
+        </div>
+        <div class="co-field">
+          <span id="due-label" class="co-field-label"></span>
+          <div class="co-copy-row">
+            <code id="due" class="co-copy-value" aria-labelledby="due-label"></code>
+            <button id="copy-amount" type="button" class="co-copy-btn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/></svg>
+              <span id="copy-amount-text"></span>
+            </button>
+          </div>
+        </div>
+        <a id="open-wallet" class="btn btn-primary btn-block" href="#"></a>
+        <button id="copy-link" type="button" class="btn-text co-copy-link"></button>
+        <p id="pay-hint" class="co-hint"></p>
+      </section>
+
+      <section id="paid" class="co-card co-paid" aria-labelledby="paid-title" hidden>
+        <span class="co-paid-check" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </span>
+        <h2 id="paid-title" class="co-paid-title display"></h2>
+        <p id="paid-body" class="co-paid-body"></p>
+        <dl class="co-receipt">
+          <div><dt id="paid-amount-label"></dt><dd id="paid-amount"></dd></div>
+          <div><dt id="paid-sats-label"></dt><dd id="paid-sats" class="mono"></dd></div>
+          <div><dt id="paid-method-label"></dt><dd id="paid-method"></dd></div>
+          <div><dt id="paid-ref-label"></dt><dd id="paid-ref" class="mono"></dd></div>
+          <div><dt id="paid-date-label"></dt><dd id="paid-date"></dd></div>
+        </dl>
+        <p id="paid-over" class="notice notice-warning co-paid-over" hidden></p>
+        <button id="print-receipt" type="button" class="btn btn-small co-print"></button>
+      </section>
+
+      <section id="unavailable" class="co-card co-unavailable" aria-labelledby="unavailable-title" hidden>
+        <span class="co-unavailable-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>
+        </span>
+        <h2 id="unavailable-title" class="co-card-title" tabindex="-1"></h2>
+        <p id="unavailable-body" class="co-card-body"></p>
+        <button id="unavailable-retry" type="button" class="btn btn-block"></button>
+      </section>
+
+      <p id="error" class="notice notice-danger co-error" role="alert" hidden></p>
+      <p id="another-method" class="co-hint" hidden></p>
+
+      <section id="status-panel" class="co-status" aria-label="Payment status">
+        <div class="co-status-head">
+          <div id="status" class="co-status-live status-neutral" role="status" aria-live="polite" aria-atomic="true">
+            <span class="co-dot" aria-hidden="true"></span>
+            <div class="co-status-text">
+              <p id="status-title" class="co-status-title">Loading your invoice…</p>
+              <p id="status-body" class="co-status-body"></p>
+            </div>
+          </div>
+          <p id="countdown-row" class="co-countdown-row" hidden>
+            <span id="countdown-label" class="sr-only"></span>
+            <time id="countdown" class="co-countdown mono" role="timer" aria-live="off"></time>
+          </p>
+        </div>
+        <div id="progress" class="co-progress" hidden>
+          <div class="co-track" aria-hidden="true"><div id="track-fill" class="co-track-fill"></div></div>
+          <ol id="steps" class="co-steps" aria-label="Payment progress">
+            <li id="step-waiting"></li>
+            <li id="step-mempool"></li>
+            <li id="step-confirming"></li>
+            <li id="step-paid"></li>
+          </ol>
+          <p id="progress-label" class="sr-only"></p>
+        </div>
+        <p id="rate-note" class="co-note" hidden></p>
+      </section>
+      <section id="return" class="co-return" aria-label="Return to the shop" hidden>
+        <a id="return-link" class="btn btn-block" rel="noopener noreferrer"></a>
+        <p id="return-note" class="co-note"></p>
+        <button id="return-stay" type="button" class="btn btn-small"></button>
+      </section>
+      <p id="copy-live" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="co-footer">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      <span id="footer-note"></span>
+      <span aria-hidden="true">·</span>
+      <a class="source-link" href="/source" rel="noopener">Source code (AGPL-3.0)</a>
+    </footer>
+  </div>
+</body>
+</html>

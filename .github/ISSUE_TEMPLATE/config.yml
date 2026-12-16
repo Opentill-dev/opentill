@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/opentill-dev/opentill/security/advisories/new
+    about: Please report security problems privately (see SECURITY.md), not in a public issue.
+  - name: Security policy
+    url: https://github.com/opentill-dev/opentill/blob/main/SECURITY.md
+    about: Scope, safe harbour and how reports are handled.

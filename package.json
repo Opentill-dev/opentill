@@ -1,0 +1,29 @@
+{
+  "name": "opentill",
+  "private": true,
+  "version": "0.0.0",
+  "license": "AGPL-3.0-only",
+  "description": "Serverless, non-custodial bitcoin payment processor.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && npm run test:scripts",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w @opentill/worker",
+    "test:scripts": "node --test scripts/preflight.test.mjs scripts/claude-review-guard.test.mjs",
+    "check:migrations": "node scripts/check-d1-migrations.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "provision": "node scripts/provision.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
