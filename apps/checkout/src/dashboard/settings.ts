@@ -39,6 +39,9 @@ export class SettingsScreen implements Screen {
     this.$('payreq-list').replaceChildren();
     this.$('payreq-state').textContent = '';
     this.$('payreq-form').hidden = true;
+    // An amount typed for a EUR store must not become a request for that many BTC in the next one.
+    this.$<HTMLFormElement>('payreq-form').reset();
+    this.$('limits-state').textContent = '';
     this.$('notify-result').replaceChildren();
     this.$('notify-state').textContent = '';
     this.$('notify-form').hidden = true;

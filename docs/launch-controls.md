@@ -86,7 +86,8 @@ npx wrangler d1 execute opentill --remote --command "UPDATE stores SET disabled 
 npx wrangler d1 execute opentill --remote --command "UPDATE stores SET disabled = 0 WHERE id = '<store>'"
 ```
 
-Immediate (checked per request). Use it for one merchant under investigation or
+Immediate (checked per request). It pauses one store: for a merchant under
+investigation, pause every store they own (ADR 0018). Use it for one merchant or
 one leaked key; revoke the key as well (`UPDATE api_keys SET revoked_at = <unix ms>
 WHERE id = '<key>'`), because `disabled` stops creation and reveal but not
 reads.

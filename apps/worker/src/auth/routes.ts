@@ -633,14 +633,19 @@ authRoutes.post('/account/stores', requireStepUp('strong'), async (c) => {
   const r = await createStore(c.env, { userId, name, currency });
   if (!r.ok) return fail(c, r.status, r.code, r.message);
   await audit(c.env, { action: 'store_created', storeId: r.id, userId, ip: ipOf(c), detail: { name, currency } });
-  const who = (await c.env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(userId).first<{ email: string }>())?.email ?? 'an owner';
-  await alertOwners(
-    c.env,
-    r.id,
-    `A store was added to your account (${rp(c.env).id})`,
-    `A store named ${untrustedLabel(name, STORE_NAME_MAX)} was added. It has no wallet yet, so it cannot take payments.\n\nBy: ${who}\nService: ${rp(c.env).id}\nTime: ${utc(Date.now())}\n\n` +
-      `If this was not you, someone may be signed in as ${who}: sign in, review Security, sign out everywhere and tell your operator.`,
-  );
+  // The store exists now: a failure while telling the owner must not be reported as a failure to create it.
+  try {
+    const who = (await c.env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(userId).first<{ email: string }>())?.email ?? 'an owner';
+    await alertOwners(
+      c.env,
+      r.id,
+      `A store was added to your account (${rp(c.env).id})`,
+      `A store named ${untrustedLabel(name, STORE_NAME_MAX)} was added. It has no wallet yet, so it cannot take payments.\n\nBy: ${who}\nService: ${rp(c.env).id}\nTime: ${utc(Date.now())}\n\n` +
+        `If this was not you, someone may be signed in as ${who}: sign in, review Security, sign out everywhere and tell your operator.`,
+    );
+  } catch (err) {
+    console.error('store-created mail failed', (err as Error).message);
+  }
   return c.json({ id: r.id, name, currency }, 201);
 });
 

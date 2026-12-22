@@ -15,11 +15,11 @@ export const rateCurrencies = (env: Pick<Env, 'RATE_CURRENCIES'>): string[] =>
   (env.RATE_CURRENCIES ?? 'USD,EUR').split(',').map((c) => c.trim().toUpperCase()).filter((c) => /^[A-Z]{3}$/.test(c));
 export const storeCurrencies = (env: Pick<Env, 'RATE_CURRENCIES'>): string[] => [...new Set(['BTC', ...rateCurrencies(env)])];
 
-/** The name shoppers see at checkout: one line, no control, bidi or zero-width characters. Undefined when refused. */
+/** The name shoppers see at checkout: one line, no control, bidi, zero-width or blank characters. Undefined when refused. */
 export function parseStoreName(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
   const name = raw.normalize('NFC').trim().replace(/ {2,}/g, ' ');
-  if (name === '' || [...name].length > STORE_NAME_MAX || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}]/u.test(name)) return undefined;
+  if (name === '' || [...name].length > STORE_NAME_MAX || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0]/u.test(name)) return undefined;
   return name;
 }
 
@@ -62,7 +62,7 @@ export async function createStore(env: Env, o: { userId: string; name: string; c
        SELECT ?1, ?2, ?3, ?4, ?5, ?6
         WHERE (SELECT COUNT(*) FROM memberships WHERE user_id = ?2 AND role = 'owner') BETWEEN 1 AND ?7
           AND NOT EXISTS (SELECT 1 FROM memberships m JOIN stores s ON s.id = m.store_id
-                           WHERE m.user_id = ?2 AND m.role = 'owner' AND (s.disabled = 1 OR s.name = ?3))`,
+                           WHERE m.user_id = ?2 AND m.role = 'owner' AND (s.disabled = 1 OR lower(s.name) = lower(?3)))`,
     ).bind(id, o.userId, o.name, o.currency, confirmations, now, MAX_STORES_PER_OWNER - 1),
     env.DB.prepare(`INSERT INTO memberships (user_id, store_id, role, created_at) SELECT owner_user_id, id, 'owner', created_at FROM stores WHERE id = ?`).bind(id),
   ]);

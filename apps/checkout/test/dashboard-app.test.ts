@@ -985,6 +985,7 @@ describe('adding a store (ADR 0018)', () => {
     expect(visible('settings-view')).toBe(true);
     await submit('newstore-form');
     expect(calls.some((c) => c.method === 'POST')).toBe(false); // no name yet
+    $<HTMLInputElement>('payreq-amount').value = '50';
     $<HTMLInputElement>('newstore-name').value = ' Second ';
     $<HTMLSelectElement>('newstore-currency').value = 'EUR';
     await submit('newstore-form');
@@ -994,6 +995,7 @@ describe('adding a store (ADR 0018)', () => {
     expect(visible('wallet-view')).toBe(true);
     expect(calls.at(-1)!.url).toContain('/stores/s2/');
     expect($<HTMLInputElement>('newstore-name').value).toBe('');
+    expect($<HTMLInputElement>('payreq-amount').value).toBe(''); // typed for the other store
   });
 
   it('shows why the server refused and stays on the form', async () => {

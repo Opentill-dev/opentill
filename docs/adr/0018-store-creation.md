@@ -17,7 +17,7 @@ database). A merchant with two shops needs two stores: sharing one mixes the mon
 - An owner with a store **paused by the operator** may not, or a new store would be a way round the pause.
 - At most 10 owned stores per account, checked again inside the INSERT so that parallel requests cannot pass it. There is
   no delete route, so repeated calls cannot fill the database.
-- The name is one line of 1 to 60 characters without control, bidi or zero-width characters, and differs from the names of
+- The name is one line of 1 to 60 characters without control, bidi, zero-width or blank characters, and differs from the names of
   the owner's other stores. The currency is BTC or one the deployment prices (`RATE_CURRENCIES`).
 - The store starts with no wallet, key or webhook, so it cannot take a payment. Connecting a wallet keeps its own checks,
   including the refusal of an account that another store uses.
@@ -29,7 +29,8 @@ database). A merchant with two shops needs two stores: sharing one mixes the mon
 ## Consequences
 
 - No migration: the tables already hold several stores per user.
-- A stolen session cannot create a store without the passkey or a recovery code, and a store it made would touch no
-  existing store, wallet or key.
+- A stolen session cannot create a store unless a passkey or recovery code confirmed it in the last 5 minutes, and a store
+  it made would touch no existing store, wallet or key.
+- A pause (`stores.disabled`) covers one store. To pause a merchant, pause every store they own.
 - An operator who hosts other merchants should decide on the switch before deploying this version.
 - Renaming, deleting or changing the currency of a store, and inviting members, still need the operator.

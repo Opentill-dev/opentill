@@ -75,7 +75,7 @@ describe('POST /account/stores', () => {
 
   it('refuses bad names, a name in use and a currency the deployment does not price', async () => {
     const { b } = await ownerWithPasskey(h);
-    for (const json of [{}, { name: ' ', currency: 'BTC' }, { name: 'x'.repeat(61), currency: 'BTC' }, { name: 'a\nb', currency: 'BTC' }, { name: 'a\u202eb', currency: 'BTC' }, { name: 5, currency: 'BTC' }, { name: 'Ok' }, { name: 'Ok', currency: 'XXX' }, { name: 'Ok', currency: 'eur' }]) {
+    for (const json of [{}, { name: ' ', currency: 'BTC' }, { name: 'x'.repeat(61), currency: 'BTC' }, { name: 'a\nb', currency: 'BTC' }, { name: 'a\u202eb', currency: 'BTC' }, { name: '\u3164', currency: 'BTC' }, { name: 5, currency: 'BTC' }, { name: 'Ok' }, { name: 'Ok', currency: 'XXX' }, { name: 'Ok', currency: 'eur' }]) {
       expect((await add(b, json)).status, JSON.stringify(json)).toBe(422);
     }
     expect(await (await add(b, { name: 'SHOP', currency: 'BTC' })).json()).toMatchObject({ code: 'name-in-use' });
@@ -91,7 +91,7 @@ describe('POST /account/stores', () => {
   });
 
   it('two requests with the same name at once make one store', async () => {
-    const r = await Promise.all([1, 2].map(() => createStore(h.env, { userId: 'u1', name: 'Twin', currency: 'BTC' })));
+    const r = await Promise.all(['Twin', 'twin'].map((name) => createStore(h.env, { userId: 'u1', name, currency: 'BTC' })));
     expect(r.filter((x) => x.ok)).toHaveLength(1);
     expect(stores()).toBe(2);
   });
