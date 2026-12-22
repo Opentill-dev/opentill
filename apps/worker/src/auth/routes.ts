@@ -11,6 +11,7 @@
 //   POST /auth/step-up/passkey/options + /verify, /auth/step-up/recovery-code (strong), /auth/step-up/email (no
 //        passkey only; weak: it can enrol the first passkey and nothing else, LOGIN-01)
 //   GET/POST/PATCH/DELETE /account/passkeys, GET/POST /account/recovery-codes, GET/DELETE /account/sessions
+//   POST /account/stores (strong): an owner adds another store (ADR 0018)
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -24,7 +25,7 @@ import { checkRateLimits } from '../rate-limit';
 import { requireTurnstile } from '../turnstile';
 import { audit } from './audit';
 import { authConfig, CHALLENGE_TTL_MS, LINK_TTL_MS, newFactorHoldHours, rp, STEP_UP_MS } from './config';
-import { alertAccount, sendEmail, untrustedLabel } from './email';
+import { alertAccount, alertOwners, sendEmail, untrustedLabel } from './email';
 import { alertFactorAdded, lockAfterNotMe, takeNotMeLink } from './not-me';
 import { linkBudgetUsed } from './link-budget';
 import {
@@ -51,6 +52,7 @@ import {
   type SessionInfo,
 } from './session';
 import { b64url, constantTimeEqual, newRecoveryCode, normalizeEmail, normalizeRecoveryCode, pepperedHash, randomToken } from './tokens';
+import { createStore, parseStoreName, STORE_NAME_MAX, storeCreationEnabled, storeCurrencies } from '../store-create';
 import { approveWalletChangeByEmail } from '../wallet-change';
 
 export const authRoutes = new Hono<AppEnv>();
@@ -209,6 +211,8 @@ async function sessionBody(c: Context<AppEnv>, s: SessionInfo) {
     recoveryCodesLeft: codes?.n ?? 0,
     stores: stores.results ?? [],
     features: { email: cfg.email, walletConnect: cfg.walletConnect, walletChange: cfg.walletChange },
+    // What the "add a store" form offers; null when this user cannot add one (ADR 0018).
+    newStore: storeCreationEnabled(c.env) && (stores.results ?? []).some((x) => x.role === 'owner') ? { currencies: storeCurrencies(c.env) } : null,
   };
 }
 
@@ -613,6 +617,31 @@ authRoutes.post('/account/recovery-codes', requireStepUp('strong'), agedFactorIf
   await audit(c.env, { action: 'recovery_codes_generated', userId, ip: ipOf(c) });
   await notifyFactorChange(c, userId, 'New recovery codes were generated', 'New recovery codes were generated. The previous codes no longer work.', 'recovery-codes');
   return c.json({ codes, message: 'Store these codes somewhere safe. Each works once, in place of a passkey, to confirm a sensitive change. They are not shown again.' }, 201);
+});
+
+// --- Stores -------------------------------------------------------------------------------------------------------
+
+authRoutes.post('/account/stores', requireStepUp('strong'), async (c) => {
+  if (!storeCreationEnabled(c.env)) return fail(c, 403, 'not-available', 'Adding a store from the dashboard is turned off on this service. Ask your operator.');
+  const body = await c.req.json<{ name?: unknown; currency?: unknown }>().catch(() => null);
+  const name = parseStoreName(body?.name);
+  if (!name) return fail(c, 422, 'validation-error', `Give the store a name of 1 to ${STORE_NAME_MAX} characters, on one line.`);
+  const currencies = storeCurrencies(c.env);
+  const currency = body?.currency;
+  if (typeof currency !== 'string' || !currencies.includes(currency)) return fail(c, 422, 'validation-error', `Choose a currency: ${currencies.join(', ')}.`);
+  const userId = c.get('userId');
+  const r = await createStore(c.env, { userId, name, currency });
+  if (!r.ok) return fail(c, r.status, r.code, r.message);
+  await audit(c.env, { action: 'store_created', storeId: r.id, userId, ip: ipOf(c), detail: { name, currency } });
+  const who = (await c.env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(userId).first<{ email: string }>())?.email ?? 'an owner';
+  await alertOwners(
+    c.env,
+    r.id,
+    `A store was added to your account (${rp(c.env).id})`,
+    `A store named ${untrustedLabel(name, STORE_NAME_MAX)} was added. It has no wallet yet, so it cannot take payments.\n\nBy: ${who}\nService: ${rp(c.env).id}\nTime: ${utc(Date.now())}\n\n` +
+      `If this was not you, someone may be signed in as ${who}: sign in, review Security, sign out everywhere and tell your operator.`,
+  );
+  return c.json({ id: r.id, name, currency }, 201);
 });
 
 // --- Sessions -----------------------------------------------------------------------------------------------------

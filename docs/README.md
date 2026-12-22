@@ -30,6 +30,7 @@
 - [0015 Checkout branding](adr/0015-checkout-branding.md)
 - [0016 Public shop page](adr/0016-shop-page.md)
 - [0017 Payment requests](adr/0017-payment-requests.md)
+- [0018 Adding a store from the dashboard](adr/0018-store-creation.md)
 
 Security review: [security-audit.md](security-audit.md) (design),
 [security-audit-code-1.md](security-audit-code-1.md) (code audit #1),

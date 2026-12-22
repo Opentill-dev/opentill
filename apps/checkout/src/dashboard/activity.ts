@@ -18,6 +18,7 @@ const LABELS: Record<string, string> = {
   recovery_code_used: 'Used a recovery code',
   recovery_codes_generated: 'Generated recovery codes',
   email_link_sent: 'Email link sent',
+  store_created: 'Created the store',
   api_key_created: 'Created an API key',
   api_key_revoked: 'Revoked an API key',
   wallet_connected: 'Connected the wallet',

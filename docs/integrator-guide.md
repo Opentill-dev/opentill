@@ -108,8 +108,8 @@ What no key can do, by design: change the wallet (descriptor or xpub); any
 routes exist only for a signed-in owner in the dashboard (`/session/v1`, ADR
 0011), never for a key. Owners create and revoke keys in the dashboard
 (Settings, API keys: shown once, store-scoped, choose the permissions above); an
-operator can still make one with `scripts/provision.mjs`. There are no routes to
-create stores (an operator does that); webhooks are
+operator can still make one with `scripts/provision.mjs`. No API key can
+create a store (a signed-in owner does that in the dashboard, or the operator); webhooks are
 managed with `.../webhooks` (section 5 and `docs/launch-controls.md`). Keep your
 own record of invoice ids against your orders even though invoices can be listed. Not implemented, `501 not-implemented`: refunds,
 payouts, pull payments, wallet transactions, Lightning.

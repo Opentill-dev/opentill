@@ -962,6 +962,53 @@ describe('settings', () => {
   });
 });
 
+describe('adding a store (ADR 0018)', () => {
+  const offer = { newStore: { currencies: ['BTC', 'EUR'] } };
+  const session = (o: Record<string, unknown>) => defaults.unshift((c) => (/\/auth\/session$/.test(c.url) ? json(200, { ...SESSION, ...o }) : undefined));
+
+  it('is not offered to someone who may not add one', async () => {
+    await connect();
+    await goTo('settings');
+    expect(visible('store-add')).toBe(false);
+    expect(visible('newstore')).toBe(false);
+  });
+
+  it('adds the store, switches to it and opens its wallet', async () => {
+    session(offer);
+    route('POST', /\/account\/stores$/, () => {
+      session({ ...offer, stores: [{ id: 's2', name: 'Second', role: 'owner' }, ...SESSION.stores] });
+      return json(201, { id: 's2', name: 'Second', currency: 'EUR' });
+    });
+    await connect();
+    $('store-add').click();
+    await settle();
+    expect(visible('settings-view')).toBe(true);
+    await submit('newstore-form');
+    expect(calls.some((c) => c.method === 'POST')).toBe(false); // no name yet
+    $<HTMLInputElement>('newstore-name').value = ' Second ';
+    $<HTMLSelectElement>('newstore-currency').value = 'EUR';
+    await submit('newstore-form');
+    expect(calls.find((c) => c.method === 'POST')).toMatchObject({ url: '/account/stores', body: { name: 'Second', currency: 'EUR' } });
+    expect(text('store-card-title')).toBe('Second');
+    expect(visible('store-switch-wrap')).toBe(true);
+    expect(visible('wallet-view')).toBe(true);
+    expect(calls.at(-1)!.url).toContain('/stores/s2/');
+    expect($<HTMLInputElement>('newstore-name').value).toBe('');
+  });
+
+  it('shows why the server refused and stays on the form', async () => {
+    session(offer);
+    route('POST', /\/account\/stores$/, () => json(409, { code: 'name-in-use', message: 'You already have a store with this name.' }));
+    await connect();
+    await goTo('settings');
+    $<HTMLInputElement>('newstore-name').value = 'Corner Shop';
+    await submit('newstore-form');
+    expect(text('newstore-state')).toMatch(/already have a store/);
+    expect(visible('settings-view')).toBe(true);
+    expect($<HTMLButtonElement>('newstore-save').disabled).toBe(false);
+  });
+});
+
 describe('point of sale', () => {
   const INV = { id: 'f1d2d2f9-24e3-4c00-9a6e-9e5fd3a1a001', status: 'New', additionalStatus: 'None', amount: '4.50', paidAmount: '0', currency: 'USD', checkoutLink: 'https://pay.example/i/f1d2', createdTime: NOW / 1000, expirationTime: NOW / 1000 + 900, metadata: {}, availableStatusesForManualMarking: [], derivationIndex: null };
   it('keys an amount, charges, shows the QR and the live status', async () => {

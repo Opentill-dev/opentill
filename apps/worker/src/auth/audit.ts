@@ -16,6 +16,7 @@ export type AuditAction =
   | 'recovery_code_used'
   | 'recovery_codes_generated'
   | 'email_link_sent'
+  | 'store_created'
   | 'api_key_created'
   | 'api_key_revoked'
   | 'wallet_connected'

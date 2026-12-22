@@ -28,6 +28,7 @@
           <label for="store-switch" class="sr-only">Store</label>
           <select id="store-switch" class="select select-small"></select>
         </div>
+        <button id="store-add" class="btn-text btn-forget" type="button" hidden>Add a store</button>
         <span id="user-email" class="store-card-sub"></span>
         <button id="sidebar-signout" class="btn-text btn-forget" type="button" hidden>Sign out</button>
       </div>
@@ -495,6 +496,20 @@
             <label class="check"><input id="branding-logo-remove" type="checkbox"> Remove the current logo</label>
             <div class="row"><button class="btn btn-primary" type="submit">Save</button></div>
             <p id="branding-state" class="small" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section id="newstore" class="panel" aria-labelledby="newstore-title" hidden>
+          <h2 id="newstore-title" class="panel-title">Add a store</h2>
+          <p class="muted small">One store for each shop: it has its own wallet, API keys, webhooks and settings. A new store takes no payments until you connect its wallet, and that wallet has to be an account no other store uses. A store cannot be deleted here.</p>
+          <form id="newstore-form" class="form">
+            <label for="newstore-name">Store name (shoppers see it at checkout)</label>
+            <input id="newstore-name" type="text" required maxlength="60" autocomplete="off">
+            <label for="newstore-currency">Currency for new invoices</label>
+            <select id="newstore-currency" class="select"></select>
+            <p class="muted small">Your shop's software can still ask for another currency. This one cannot be changed here later.</p>
+            <div class="row"><button id="newstore-save" class="btn btn-primary" type="submit">Add store</button></div>
+            <p id="newstore-state" class="small" role="status" aria-live="polite"></p>
           </form>
         </section>
 

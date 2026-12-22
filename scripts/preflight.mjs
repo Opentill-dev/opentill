@@ -290,6 +290,9 @@ export function checkRepo({ root, configPath, queue = REQUIRED_QUEUE }) {
   if (vars.WALLET_CHANGE_REQUESTS_ENABLED !== undefined && !/^(true|false|1|0|on|off|yes|no)$/i.test(String(vars.WALLET_CHANGE_REQUESTS_ENABLED))) {
     errors.push(`WALLET_CHANGE_REQUESTS_ENABLED must be "true" or "false", got "${vars.WALLET_CHANGE_REQUESTS_ENABLED}"`);
   }
+  if (vars.STORE_CREATION_ENABLED !== undefined && !/^(true|false|1|0|on|off|yes|no)$/i.test(String(vars.STORE_CREATION_ENABLED))) {
+    errors.push(`STORE_CREATION_ENABLED must be "true" or "false", got "${vars.STORE_CREATION_ENABLED}"`);
+  }
   if (vars.NEW_FACTOR_HOLD_HOURS !== undefined && Number(vars.NEW_FACTOR_HOLD_HOURS) > 720) {
     errors.push(`NEW_FACTOR_HOLD_HOURS is capped at 720 (30 days); got "${vars.NEW_FACTOR_HOLD_HOURS}", which would be silently cut to 720`);
   }
