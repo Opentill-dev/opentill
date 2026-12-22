@@ -69,6 +69,11 @@ export interface Env {
    */
   WALLET_CHANGE_REQUESTS_ENABLED?: string;
   /**
+   * Whether an owner can add another store from the dashboard (ADR 0018). `false`/`0`/`off`: only the operator creates
+   * stores (scripts/provision.mjs). Unset or `true`: on.
+   */
+  STORE_CREATION_ENABLED?: string;
+  /**
    * Hours a new sign-in factor (a passkey just enrolled, a recovery-code set just generated) cannot confirm a wallet
    * change request, its email approval, removing a passkey or generating recovery codes (LOGINFIX-01, ADR 0011).
    * Default 72; a value below 24 or that is not a number is refused (the default is used and the config reports it).

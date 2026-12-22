@@ -239,6 +239,11 @@ code { font-size: 0.9em; }
 
 /* Merchant sign-in, store switcher, step-up dialog and the security screens (ADR 0011). */
 .store-switch { margin: 6px 0 2px; }
+/* Small screens hide the store card; with several stores the switcher has to stay reachable (ADR 0018). */
+@media (max-width: 899.98px) {
+  .store-card.has-stores { display: flex; }
+  .store-card.has-stores > :not(.store-switch) { display: none; }
+}
 .select-small { min-height: 36px; width: 100%; font-size: 13px; padding: 4px 8px; }
 .nav-sub .nav-link { padding-left: 28px; min-height: 36px; font-size: 13px; }
 .nav-sub .nav-link .icon { width: 15px; height: 15px; }

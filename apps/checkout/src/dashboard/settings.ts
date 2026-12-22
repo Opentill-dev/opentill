@@ -39,12 +39,17 @@ export class SettingsScreen implements Screen {
     this.$('payreq-list').replaceChildren();
     this.$('payreq-state').textContent = '';
     this.$('payreq-form').hidden = true;
+    // An amount typed for a EUR store must not become a request for that many BTC in the next one.
+    this.$<HTMLFormElement>('payreq-form').reset();
+    this.$('limits-state').textContent = '';
     this.$('notify-result').replaceChildren();
     this.$('notify-state').textContent = '';
     this.$('notify-form').hidden = true;
     this.$('branding-result').replaceChildren();
     this.$('branding-state').textContent = '';
     this.$('branding-form').hidden = true;
+    this.$<HTMLInputElement>('newstore-name').value = '';
+    this.$('newstore-state').textContent = '';
   }
 
   show(): void {
@@ -75,6 +80,10 @@ export class SettingsScreen implements Screen {
         e.preventDefault();
         void this.createPaymentRequest();
       });
+      this.$('newstore-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        void this.createStore();
+      });
       this.$('shop-add').addEventListener('click', () => this.addShopRow());
       this.$('notify-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -86,6 +95,7 @@ export class SettingsScreen implements Screen {
       });
     }
     this.renderAccount();
+    this.renderNewStore();
     void this.loadAutoReveal();
     void this.loadNotify();
     void this.loadShop();
@@ -457,6 +467,42 @@ export class SettingsScreen implements Screen {
     }
     state.textContent = 'Saved. New checkout pages use it; a page already open, or a cached logo, can take a few minutes.';
     await this.loadBranding();
+  }
+
+  /** Adding a store belongs to the account, not to the store on screen (ADR 0018). */
+  private renderNewStore(): void {
+    const offer = this.ctx.session()?.newStore;
+    this.$('newstore').hidden = !offer;
+    const select = this.$<HTMLSelectElement>('newstore-currency');
+    const chosen = select.value;
+    const currencies = offer?.currencies ?? [];
+    select.replaceChildren(...currencies.map((c) => el(this.ctx.doc, 'option', { text: c, attrs: { value: c } })));
+    if (currencies.includes(chosen)) select.value = chosen;
+  }
+
+  private async createStore(): Promise<void> {
+    const state = this.$('newstore-state');
+    const button = this.$<HTMLButtonElement>('newstore-save');
+    if (button.disabled) return;
+    const name = this.$<HTMLInputElement>('newstore-name').value.trim();
+    if (!name) {
+      state.textContent = 'Give the store a name.';
+      return;
+    }
+    button.disabled = true;
+    state.textContent = 'Adding the store…';
+    try {
+      const r = await this.ctx.auth.createStore(name, this.$<HTMLSelectElement>('newstore-currency').value);
+      if (!r.ok) {
+        state.textContent = describeError(r);
+        return;
+      }
+      if (!(await this.ctx.refresh())) return;
+      this.ctx.openStore(r.value.id, 'wallet');
+      this.ctx.announce(`${r.value.name} was added. Connect its wallet to take payments.`);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   private renderAccount(): void {

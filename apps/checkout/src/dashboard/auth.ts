@@ -28,6 +28,8 @@ export interface SessionState {
   recoveryCodesLeft: number;
   stores: StoreRef[];
   features: { email: boolean; walletConnect: boolean; walletChange: boolean };
+  /** What the "add a store" form offers; null or absent when this user cannot add one (ADR 0018). */
+  newStore?: { currencies: string[] } | null;
   purpose?: 'sign-in' | 'invite' | 'step-up' | 'wallet-change';
   walletChange?: WalletChange;
 }
@@ -106,6 +108,7 @@ export function createAuthApi(t: SessionTransport) {
     register: (challengeId: string, response: unknown, name: string) => call<{ passkey: Passkey; session: SessionState }>('POST', '/account/passkeys', { challengeId, response, name }),
     renamePasskey: (id: string, name: string) => call<{ id: string; name: string }>('PATCH', `/account/passkeys/${encodeURIComponent(id)}`, { name }),
     removePasskey: (id: string) => call<{ removed: true }>('DELETE', `/account/passkeys/${encodeURIComponent(id)}`),
+    createStore: (name: string, currency: string) => call<{ id: string; name: string; currency: string }>('POST', '/account/stores', { name, currency }),
     recoveryCodes: () => call<{ remaining: number; generatedAt: number | null }>('GET', '/account/recovery-codes'),
     newRecoveryCodes: () => call<{ codes: string[]; message: string }>('POST', '/account/recovery-codes', {}),
     sessions: () => call<{ sessions: SessionRow[] }>('GET', '/account/sessions'),

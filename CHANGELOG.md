@@ -8,6 +8,12 @@ Pull request numbers refer to the earlier private development repository, so the
 
 ## [Unreleased]
 
+### Added
+- An owner can add another store from the dashboard (Settings, Add a store), up to 10 per account, after confirming with a passkey or recovery code. `STORE_CREATION_ENABLED = "false"` turns it off (ADR 0018). No migration.
+
+### Fixed
+- On small screens the store switcher is shown when the user has several stores.
+
 ## [1.0.0] - not yet tagged
 
 Tagged once one real mainnet payment has gone through to settled.

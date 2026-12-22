@@ -271,6 +271,8 @@ NEW_FACTOR_HOLD_HOURS = "72"
 # Kill switch for wallet connect/change from the dashboard: "false" turns both off (501).
 # Unset/"true": on while SESSION_PEPPER and TURNSTILE_SECRET are set (a change also needs email).
 # WALLET_CHANGE_REQUESTS_ENABLED = "true"
+# Owners may add stores from the dashboard (ADR 0018). "false": only the operator creates stores.
+# STORE_CREATION_ENABLED = "true"
 # Sender for the EMAIL binding, on a domain onboarded to Cloudflare Email Service:
 # EMAIL_FROM = "Opentill <no-reply@pay.example.com>"
 # Public Turnstile site key for browser forms (the secret is TURNSTILE_SECRET).

@@ -78,6 +78,8 @@ export interface Ctx {
   ended(text: string): void;
   /** Re-read the session (after a change that rotates it). */
   refresh(): Promise<boolean>;
+  /** Switch to one of the user's stores and show `view`. */
+  openStore(id: string, view: ViewName): void;
 }
 
 export interface Screen {
@@ -152,6 +154,10 @@ export class Dashboard {
       signOut: () => this.signOutHere(),
       ended: (text) => this.signedOut(text, 'success'),
       refresh: () => this.refresh(),
+      openStore: (id, view) => {
+        this.go(view);
+        this.switchStore(id);
+      },
     };
     this.signIn = new SignIn(authUi);
     this.stepUp = new StepUp(authUi);
@@ -181,6 +187,12 @@ export class Dashboard {
     this.doc.title = `Dashboard - ${brandName()}`;
     this.doc.defaultView?.addEventListener('hashchange', () => void this.onHash());
     this.$('store-switch').addEventListener('change', () => this.switchStore(this.$<HTMLSelectElement>('store-switch').value));
+    this.$('store-add').addEventListener('click', () => {
+      this.go('settings');
+      this.route();
+      this.$('newstore').scrollIntoView?.({ block: 'start' });
+      this.$('newstore-name').focus({ preventScroll: true });
+    });
     this.$('sidebar-signout').addEventListener('click', () => void this.signOutHere());
     this.doc.defaultView?.addEventListener('pagehide', () => this.forgetSecrets()); // back/forward cache keeps the DOM
     this.$('firstrun-form').addEventListener('submit', (e) => {
@@ -301,6 +313,8 @@ export class Dashboard {
     sw.replaceChildren(...(s?.stores ?? []).map((x) => el(this.doc, 'option', { text: x.name, attrs: { value: x.id } })));
     sw.value = this.storeChoice;
     this.$('store-switch-wrap').hidden = (s?.stores.length ?? 0) < 2;
+    this.$('store-card').classList.toggle('has-stores', (s?.stores.length ?? 0) >= 2);
+    this.$('store-add').hidden = !s?.newStore;
     this.$('sidebar-signout').hidden = !s;
     for (const a of this.doc.querySelectorAll<HTMLElement>('[data-owner-only]')) a.hidden = store?.role !== 'owner';
   }

@@ -2,6 +2,7 @@
 import { combineRates, parseCoinbaseRates, parseMempoolPrices, stripTrailingSlashes, type RateQuotes } from '@opentill/core';
 import type { Env } from './env';
 import { logAlert } from './log';
+import { rateCurrencies } from './store-create';
 import { pruneAudit } from './auth/audit';
 
 /** An invoice not checked for this long while still watched is nudged. */
@@ -71,7 +72,7 @@ async function fetchQuotes(url: string, parse: (json: unknown) => RateQuotes, fe
  * old value ages out and pricing in that currency fails closed after 10 min.
  */
 export async function refreshRates(env: Env, now: number, fetchImpl: typeof fetch = fetch): Promise<string[]> {
-  const currencies = (env.RATE_CURRENCIES ?? 'USD,EUR').split(',').map((c) => c.trim().toUpperCase()).filter((c) => /^[A-Z]{3}$/.test(c));
+  const currencies = rateCurrencies(env);
   const coinbase = stripTrailingSlashes(env.COINBASE_URL ?? 'https://api.coinbase.com');
   const [mempool, cb] = await Promise.all([
     fetchQuotes(`${stripTrailingSlashes(env.MEMPOOL_URL)}/api/v1/prices`, parseMempoolPrices, fetchImpl),
