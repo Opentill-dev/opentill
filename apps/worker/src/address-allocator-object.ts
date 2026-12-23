@@ -128,12 +128,21 @@ export class AddressAllocatorObject extends DurableObject<Env> {
    * proof are `unconfirmed`: the index is burned but the bound stays put.
    */
   private history(opts: { allowSingleSource: boolean; requiredConfirmations: number; network: Network }): AddressHistory {
+    // One retry for the whole issue() call, not per address or source: a public source often answers slowly once and
+    // at once the next time, while everything else on this store's allocator waits for us (CODE-14).
+    let retried = false;
+    const addressTxs = async (sources: EsploraClient[], address: string) => {
+      const results = await Promise.allSettled(sources.map((s) => s.addressTxs(address)));
+      if (retried || !results.some((r) => r.status === 'rejected')) return results;
+      retried = true;
+      return Promise.all(results.map(async (r, i) => (r.status === 'fulfilled' ? r : (await Promise.allSettled([sources[i]!.addressTxs(address)]))[0]!)));
+    };
     return {
       addressUse: async (address): Promise<AddressUse> => {
         const known = await this.env.DB.prepare('SELECT 1 AS x FROM invoices WHERE address = ?').bind(address).first();
         if (known) return 'unconfirmed';
         const sources = this.sources();
-        const results = await Promise.allSettled(sources.map((s) => s.addressTxs(address)));
+        const results = await addressTxs(sources, address);
         const answers = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
         const anyHistory = answers.some((txs) => txs.length > 0);
         if (!anyHistory) {

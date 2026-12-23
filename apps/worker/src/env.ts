@@ -58,6 +58,11 @@ export interface Env {
   HEADER_CHAIN_RESET?: string;
   /** Comma-separated fiat codes the cron refreshes, e.g. "USD,EUR". */
   RATE_CURRENCIES?: string;
+  /**
+   * First rate source: any mempool instance with `/api/v1/prices`. Default: MEMPOOL_URL. Set it when MEMPOOL_URL is an
+   * Esplora server without a price feed, or fiat invoices are refused once the last rate is 10 minutes old.
+   */
+  RATES_URL?: string;
   /** Second rate source (Coinbase-style exchange-rates API); default https://api.coinbase.com. */
   COINBASE_URL?: string;
   /** Hours an approved wallet change waits before it takes effect (ADDR-01, ADR 0011); default 72, at least 24. */

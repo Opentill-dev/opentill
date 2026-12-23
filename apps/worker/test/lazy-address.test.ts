@@ -329,6 +329,29 @@ describe('allocator history check (CODE-10, CODE-15)', () => {
     expect(await res.json()).toMatchObject({ code: 'address-unavailable' });
   });
 
+  /** The source fails its next `n` requests, then answers. Returns how many requests it got. */
+  const failNext = (source: object, n: number) => {
+    let asked = 0;
+    Object.defineProperty(source, 'down', { get: () => ++asked <= n, configurable: true });
+    return () => asked;
+  };
+
+  it('a source that fails once is asked again, so one slow answer does not stop the payment', async () => {
+    const h = await createHarness();
+    const id = await createInvoice(h);
+    const asked = failNext(h.mempool, 1);
+    expect((await revealAddress(h, id)).status).toBe(200);
+    expect(asked()).toBe(2);
+  });
+
+  it('it is asked again only once, and the address still needs both sources', async () => {
+    const h = await createHarness();
+    const id = await createInvoice(h);
+    const asked = failNext(h.mempool, 2);
+    expect((await revealAddress(h, id)).status).toBe(503);
+    expect(asked()).toBe(2);
+  });
+
   it('CODE-10: ...unless the store opted in to single-source mode', async () => {
     const h = await createHarness({ allowSingleSource: true });
     h.blockstream.down = true;

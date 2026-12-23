@@ -151,7 +151,7 @@ export class PosScreen implements Screen {
     this.$('pos-sale').hidden = false;
     this.$('pos-sale-amount').textContent = formatAmount(inv.amount, inv.currency);
     this.$('pos-sale-ref').textContent = `Invoice ${shortId(inv.id)}`;
-    this.$('pos-sale-qr').replaceChildren(qrSvg(doc, inv.checkoutLink, 'QR code: scan with a bitcoin wallet to pay', 'pos-qr'));
+    this.$('pos-sale-qr').replaceChildren(qrSvg(doc, inv.checkoutLink, 'QR code: scan with a phone camera to open the payment page', 'pos-qr'));
     this.$('pos-sale-copy').replaceChildren(copyButton(doc, () => inv.checkoutLink, 'Copy payment link', this.$('live'), this.ctx.copy));
     this.paintStatus(inv);
   }

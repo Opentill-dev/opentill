@@ -170,7 +170,8 @@ Local development uses `apps/worker/.dev.vars` (git-ignored; check
 |---|---|---|---|
 | `NETWORK` | yes | `"mainnet"` | `"mainnet"` or `"testnet"`. **Anything else behaves as mainnet** (`networkOf`), and preflight rejects it. Wallets for the other network are refused (`WRONG_NETWORK`). Decides the `HEADER_CHAIN` instance name. Do not change it on a populated deployment. |
 | `PUBLIC_BASE_URL` | yes | `https://pay.example.com` | Base of `checkoutLink` and the **hostname Turnstile tokens must have been solved on**. https only (localhost is allowed for dev). |
-| `MEMPOOL_URL` | yes | `https://mempool.space` | Primary chain source and the first rate source. Any Esplora-compatible base URL, no trailing path. |
+| `MEMPOOL_URL` | yes | `https://mempool.space` | Primary chain source, and the first rate source unless `RATES_URL` is set. Any Esplora-compatible base URL, no trailing path. |
+| `RATES_URL` | no | value of `MEMPOOL_URL` | First rate source: a mempool instance that answers `/api/v1/prices`. **Set it when `MEMPOOL_URL` has no price feed** (plain Esplora, some mempool instances), or fiat invoices are refused after 10 minutes. |
 | `BLOCKSTREAM_URL` | yes | `https://blockstream.info` | Second chain source. |
 | `TURNSTILE_SITE_KEY` | yes | placeholder | Public site key of the widget. |
 | `SOURCE_URL` | no | upstream repository | Where `/source` (the footer link on both pages) redirects: the source code of the version you run (AGPL-3.0 section 13). **Set it if you changed the code.** https only. |

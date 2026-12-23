@@ -10,8 +10,10 @@ Pull request numbers refer to the earlier private development repository, so the
 
 ### Added
 - An owner can add another store from the dashboard (Settings, Add a store), up to 10 per account, after confirming with a passkey or recovery code. `STORE_CREATION_ENABLED = "false"` turns it off (ADR 0018). No migration.
+- `RATES_URL`: a price source separate from the chain source, for a `MEMPOOL_URL` without a price feed.
 
 ### Fixed
+- Issuing an address asks a chain source that failed once more before giving up, so one slow answer no longer stops a payment.
 - On small screens the store switcher is shown when the user has several stores.
 
 ## [1.0.0] - not yet tagged
