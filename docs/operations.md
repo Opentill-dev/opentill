@@ -102,6 +102,7 @@ checks failed (up to 20 minutes).
 - The log line `chain.source_failing` names the source and the error. No record for 20 minutes means the cron is not
   running, or the check itself fails on D1 or KV (`source probe failed`).
 - It is also `503` until the first cron tick of a new installation.
+- When you replace `MEMPOOL_URL`, check that the new server answers `/api/v1/prices`; if not, set `RATES_URL` to one that does.
 - If the source does not come back, point `MEMPOOL_URL` or `BLOCKSTREAM_URL` at another independent Esplora server and
   deploy. A late payment seen only after the sources recover is still recorded once it is proven final, while the
   invoice is still watched: 7 days after expiry if it already had a payment waiting for review, otherwise the 24 h

@@ -326,6 +326,9 @@ export function checkRepo({ root, configPath, queue = REQUIRED_QUEUE }) {
   }
   // O-10: configurations the code accepts silently but that remove a safeguard.
   const origin = (u) => String(u ?? '').trim().replace(/\/+$/, '').toLowerCase();
+  if (vars.RATES_URL !== undefined && !/^https:\/\/[^\s/]+/.test(String(vars.RATES_URL))) {
+    errors.push(`RATES_URL must be an https URL of a mempool instance with a price feed, got "${vars.RATES_URL}"`);
+  }
   if (typeof vars.MEMPOOL_URL === 'string' && origin(vars.MEMPOOL_URL) !== '' && origin(vars.MEMPOOL_URL) === origin(vars.BLOCKSTREAM_URL)) {
     errors.push(`MEMPOOL_URL and BLOCKSTREAM_URL are the same ("${vars.MEMPOOL_URL}"): payments are cross-checked against two independent chain sources, so one source would confirm itself`);
   }

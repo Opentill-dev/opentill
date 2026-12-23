@@ -327,6 +327,19 @@ describe('rate refresh (CODE-13)', () => {
     expect(h.kv.has('rate:BTC_EUR')).toBe(false);
   });
 
+  it('RATES_URL: prices come from it, not from a chain source without a price feed', async () => {
+    const h = await createHarness();
+    h.env.RATES_URL = 'https://prices.example/';
+    const asked: string[] = [];
+    const fetchPrices = (async (url: string | URL | Request) => {
+      asked.push(String(url));
+      return Response.json(String(url).includes('prices.example') ? { USD: 100_000 } : { data: { currency: 'BTC', rates: { USD: '100500' } } });
+    }) as typeof fetch;
+    expect(await refreshRates(h.env, NOW, fetchPrices)).toEqual(['USD']);
+    expect(asked[0]).toBe('https://prices.example/api/v1/prices');
+    expect(JSON.parse(h.kv.get('rate:BTC_USD')!).sources).toEqual(['prices.example', 'coinbase']);
+  });
+
   it('CODE-13: one source down means no update (the old rate ages out)', async () => {
     const h = await createHarness();
     const failing = (async (url: string | URL | Request) =>

@@ -73,12 +73,13 @@ async function fetchQuotes(url: string, parse: (json: unknown) => RateQuotes, fe
  */
 export async function refreshRates(env: Env, now: number, fetchImpl: typeof fetch = fetch): Promise<string[]> {
   const currencies = rateCurrencies(env);
+  const ratesUrl = env.RATES_URL?.trim() || env.MEMPOOL_URL;
   const coinbase = stripTrailingSlashes(env.COINBASE_URL ?? 'https://api.coinbase.com');
   const [mempool, cb] = await Promise.all([
-    fetchQuotes(`${stripTrailingSlashes(env.MEMPOOL_URL)}/api/v1/prices`, parseMempoolPrices, fetchImpl),
+    fetchQuotes(`${stripTrailingSlashes(ratesUrl)}/api/v1/prices`, parseMempoolPrices, fetchImpl),
     fetchQuotes(`${coinbase}/v2/exchange-rates?currency=BTC`, parseCoinbaseRates, fetchImpl),
   ]);
-  const mempoolSource = new URL(env.MEMPOOL_URL).host;
+  const mempoolSource = new URL(ratesUrl).host;
   const updated: string[] = [];
   for (const cur of currencies) {
     const combined = combineRates([{ source: mempoolSource, rate: mempool[cur] }, { source: 'coinbase', rate: cb[cur] }], now);
