@@ -1,4 +1,5 @@
 import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { bip21, newInvoice, parseInvoiceRequest, parseStoredRate, priceInSats, redirectOriginAllowed, satsToBtc } from '@opentill/core';
 import { authRoutes } from './auth/routes';
 import type { AppEnv } from './auth/session';
@@ -12,7 +13,7 @@ import { Policies, requirePermission } from './permissions';
 import { INVOICE_ID_PATTERN, returnFor, shopperStatus } from './checkout-status';
 import { ALWAYS_HEADERS, servePage, sourceUrl } from './pages';
 import type { RateLimitRule } from './rate-limit';
-import { isValidAmount } from './payment-requests';
+import { isValidAmount, withoutLeadingZeros } from './payment-requests';
 import { INVOICE_RATE_LIMIT_PERIOD_SECONDS, checkRateLimits, checkoutRevealRules, checkoutRevealStoreRules, checkoutStatusRules, healthRules, invoiceCreationRules } from './rate-limit';
 import { sessionStoreRoutes } from './session-store-routes';
 import { apiKeyAuth, currentApiKey, sessionStoreAuth } from './store-auth';
@@ -21,7 +22,7 @@ import { requireTurnstile } from './turnstile';
 
 export const app = new Hono<AppEnv>();
 
-type ErrStatus = 400 | 401 | 403 | 404 | 409 | 422 | 429 | 500 | 501 | 503;
+type ErrStatus = 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429 | 500 | 501 | 503;
 const greenfieldError = (c: Context<AppEnv>, status: ErrStatus, code: string, message: string) =>
   c.json({ code, message }, status);
 
@@ -31,6 +32,13 @@ app.use('*', async (c, next) => {
   await next();
   for (const [k, v] of Object.entries(ALWAYS_HEADERS)) c.res.headers.set(k, v);
 });
+
+/**
+ * Largest request body, on every route: the public ones parse JSON before the bot check, so without a limit anyone
+ * could make an isolate hold tens of megabytes. The largest real body is a logo upload (32 KB, about 44 KB in base64).
+ */
+export const MAX_BODY_BYTES = 64 * 1024;
+app.use('*', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => greenfieldError(c as Context<AppEnv>, 413, 'payload-too-large', `The request body is larger than ${MAX_BODY_BYTES / 1024} KB.`) }));
 
 app.get('/health', (c) => c.json({ ok: true }));
 
@@ -511,7 +519,7 @@ async function createPublicInvoice(c: Context<AppEnv>, store: ShopStoreRow, o: P
       }
     }
   }
-  const res = await createInvoiceCore(c, store.id, { amount: o.amount, currency: store.default_currency, metadata: { itemDesc: o.description, source: o.source, ...o.extraMetadata } });
+  const res = await createInvoiceCore(c, store.id, { amount: withoutLeadingZeros(o.amount), currency: store.default_currency, metadata: { itemDesc: o.description, source: o.source, ...o.extraMetadata } });
   if (!res.ok) {
     // A fiat store whose exchange rate is stale or missing cannot price anything: that is an outage the operator must see, not a warning.
     const code = ((await res.clone().json().catch(() => null)) as { code?: string } | null)?.code;

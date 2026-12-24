@@ -31,10 +31,24 @@ export function pressKey(amount: string, key: string, decimals: number): string 
 export function saleStatus(inv: Pick<Invoice, 'status' | 'additionalStatus'> & Partial<Invoice>): { text: string; tone: 'waiting' | 'seen' | 'paid' | 'bad' } {
   if (inv.status === 'Settled') return { text: 'Paid', tone: 'paid' };
   if (inv.status === 'Processing') return { text: 'Payment seen, waiting for confirmations', tone: 'seen' };
-  if (inv.status === 'Expired') return { text: inv.additionalStatus === 'PaidPartially' ? 'Expired after a partial payment: ask the shopper to pay the rest, then review it in Invoices' : 'Expired, nothing was paid', tone: 'bad' };
+  if (inv.status === 'Expired') {
+    // Money may have arrived although the invoice expired: never tell the cashier otherwise.
+    switch (inv.additionalStatus) {
+      case 'PaidPartial':
+        return { text: 'Expired after a partial payment: review it in Invoices with the shopper', tone: 'bad' };
+      case 'PaidLate':
+        return { text: 'Payment seen, but too late or not confirmed in time: review it in Invoices before handing anything over', tone: 'bad' };
+      case 'PaymentReorged':
+        return { text: 'The payment was undone after it had settled: review it in Invoices before handing anything over', tone: 'bad' };
+      default:
+        return inv.verificationNote
+          ? { text: 'Expired, and the payment could not be checked: look it up in Invoices', tone: 'bad' }
+          : { text: 'Expired, no payment seen. If the shopper did pay, look it up in Invoices', tone: 'bad' };
+    }
+  }
   if (inv.status === 'Invalid') return { text: 'Cancelled', tone: 'bad' };
   if (awaitsApproval(inv as Invoice)) return { text: 'Waiting for you to approve this invoice in Invoices', tone: 'waiting' };
-  if (inv.additionalStatus === 'PaidPartially') return { text: 'Partial payment received: the shopper still owes the rest', tone: 'seen' };
+  if (inv.additionalStatus === 'PaidPartial') return { text: 'Partial payment received: the shopper still owes the rest', tone: 'seen' };
   return { text: 'Waiting for payment', tone: 'waiting' };
 }
 

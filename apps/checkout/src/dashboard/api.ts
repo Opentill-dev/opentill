@@ -3,6 +3,7 @@
 // session-only wallet, API key and activity routes. Every write carries the CSRF token. Two answers are handled
 // here for every screen: 403 step-up-required opens the "confirm it is you" dialog and retries once; 401 means
 // the session ended (idle, signed out elsewhere) and sends the page back to sign-in.
+import type { GreenfieldAdditionalStatus } from '@opentill/core';
 
 export type MerchantResult<T> =
   | { ok: true; value: T }
@@ -87,7 +88,8 @@ export interface Invoice {
   id: string;
   storeId?: string;
   status: GreenfieldStatus | string;
-  additionalStatus: string;
+  /** The core's own names, so a name the server never sends does not compile. */
+  additionalStatus: GreenfieldAdditionalStatus;
   amount: string;
   paidAmount: string;
   currency: string;
@@ -161,7 +163,9 @@ export interface CheckoutRedirects {
 
 export interface Webhook {
   id: string;
+  /** The whole URL for an owner; for a viewer only its site, with `urlHidden`. */
   url: string;
+  urlHidden?: true;
   enabled: boolean;
   events: string[];
   createdAt: number;

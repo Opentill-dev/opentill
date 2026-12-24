@@ -109,7 +109,7 @@ Status: not tracked; unchanged unless a fix above covers them.
   `Settled` into `Invalid`; default 0.5% underpay tolerance reports `Settled`; response body reads lack a timeout; one
   throwing webhook stops those after it; webhooks give up after about 2.4 h.
 - W-10: the remainder after underpayment can be below dust. W-11: pay panel uses the last polled amount.
-- W-13: viewers read full webhook URLs, including tokens. W-14: some invisible characters survive in labels.
+- W-13: viewers read full webhook URLs, including tokens (fixed 2026-12-24: a viewer gets the site only). W-14: some invisible characters survive in labels.
 - W-15: IP limits key on the full IPv6 address; `workers_dev` not set. W-16: cron `LIMIT 20` queries can be starved.
 - W-17: the API `paymentLink` asks the full amount when nothing is due.
 - O-16: minor hardening (`workers_dev`, `.gitignore` for the staging config).

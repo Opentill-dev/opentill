@@ -343,3 +343,39 @@ describe('CHAIN-06: a payment is dropped only when a conflicting transaction con
     expect(d1()).toMatchObject({ status: 'Expired', paid_sats: 150_000, review_reason: 'unconfirmed-at-deadline' });
   });
 });
+
+describe('a payment that confirmed once and then vanished', () => {
+  const HOUR = 60 * MIN;
+  const confirmOnceThenClear = async () => {
+    both((s) => s.pay(ADDR0, TX, 150_000, 100)); // one of the two confirmations
+    at(MIN);
+    await h.alarm(id);
+    expect(d1()).toMatchObject({ status: 'Confirming' });
+    both((s) => s.clear(ADDR0)); // reorged out and in no mempool, with no confirmed conflict
+  };
+
+  it('goes to merchant review after the deadline, on two agreed checks, and can be marked', async () => {
+    await confirmOnceThenClear();
+    at(HOUR);
+    await h.alarm(id);
+    await h.alarm(id);
+    expect(d1()).toMatchObject({ status: 'Confirming' }); // it may still come back
+    both((s) => s.pay(ADDR0, TX, 150_000, 100));
+    await h.alarm(id); // seen again: the count starts over
+    both((s) => s.clear(ADDR0));
+    at(3 * HOUR);
+    await h.alarm(id);
+    expect(d1()).toMatchObject({ status: 'Confirming' });
+    await h.alarm(id);
+    expect(d1()).toMatchObject({ status: 'Expired', additional_status: 'PaidLate', review_reason: 'unconfirmed-at-deadline' });
+    expect(await gf()).toMatchObject({ availableStatusesForManualMarking: ['Settled', 'Invalid'] });
+  });
+
+  it('does not count a check that only one source answered', async () => {
+    await confirmOnceThenClear();
+    h.blockstream.down = true;
+    at(3 * HOUR);
+    for (let i = 0; i < 4; i++) await h.alarm(id);
+    expect(d1()).toMatchObject({ status: 'Confirming' });
+  });
+});

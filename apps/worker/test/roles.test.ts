@@ -125,3 +125,26 @@ describe('activity log', () => {
     expect(() => h.db.exec('DELETE FROM audit_log')).toThrow(/400 days/);
   });
 });
+
+describe('W-13: the path of a webhook URL is not for viewers', () => {
+  const SECRET_URL = 'https://hooks.test/in/SECRET-TOKEN?k=1';
+  it('a viewer gets the site only; an owner and an API key get the URL', async () => {
+    h.db.prepare("UPDATE webhooks SET url = ? WHERE id = 'wh1'").run(SECRET_URL);
+    addUser(h, { id: 'u2', email: 'viewer@example.com', store: 's1', role: 'viewer' });
+    const viewer = (await ownerWithPasskey(h, 'viewer@example.com')).b;
+    const owner = (await ownerWithPasskey(h)).b;
+    for (const p of ['webhooks', 'webhooks/wh1']) {
+      const url = async (res: Response) => {
+        const v = (await res.json()) as { url: string; urlHidden?: true } | Array<{ url: string; urlHidden?: true }>;
+        const w = Array.isArray(v) ? v[0]! : v;
+        return [w.url, w.urlHidden];
+      };
+      expect(await url(await viewer.fetch(`/session/v1/stores/s1/${p}`))).toEqual(['https://hooks.test', true]);
+      expect(await url(await owner.fetch(`/session/v1/stores/s1/${p}`))).toEqual([SECRET_URL, undefined]);
+      expect(await url(await h.api(`/api/v1/stores/s1/${p}`))).toEqual([SECRET_URL, undefined]);
+    }
+    // A shop's connection check with a key that only reads settings looks for its own webhook URL.
+    h.db.prepare('UPDATE api_keys SET permissions = ?').run(JSON.stringify(['btcpay.store.canviewstoresettings:s1']));
+    expect(await (await h.api('/api/v1/stores/s1/webhooks/wh1')).text()).toContain(SECRET_URL);
+  });
+});

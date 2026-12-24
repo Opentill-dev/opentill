@@ -37,7 +37,7 @@ export type AssignResult =
   | { ok: true; record: InvoiceRecord }
   | { ok: false; code: 'NOT_FOUND' | 'NOT_PAYABLE' | 'ADDRESS_CONFLICT' | IssueErrorCode; message: string; retryAfterSeconds?: number };
 
-/** Agreed "unseen" checks in a row before a Settled invoice counts as reversed. */
+/** Agreed "unseen" checks in a row before a Settled invoice counts as reversed, or a Confirming payment as gone. */
 const REVERSAL_STRIKES = 2;
 /**
  * Most ledger entries (outputs paying the address) one invoice examines (REV-38). Above it the invoice does not
@@ -627,7 +627,11 @@ export class InvoiceObject extends DurableObject<Env> {
       // address was paid, so the invoice holds (final audit M-04). The hold ends with the late window: then it
       // expires into review (`chain-unreadable`) and stays watched, so it is never stuck.
       const unread = result.status === 'unavailable' || result.status === 'degraded-hold' || result.status === 'disagree';
-      if (!unread) events.push({ type: 'expire', at: now });
+      // A Confirming payment that both sources stop listing (a reorg, then dropped) ends in review at its deadline.
+      const gone = fresh.state.status === 'Confirming' && result.status === 'unseen' && !result.degraded;
+      const strikes = gone ? (fresh.unseenStrikes ?? 0) + 1 : 0;
+      patch.unseenStrikes = strikes;
+      if (!unread) events.push({ type: 'expire', at: now, ...(strikes >= REVERSAL_STRIKES ? { paymentGone: true } : {}) });
       else if (now >= lateWindowEnds(fresh.state)) {
         events.push({ type: 'expire', at: now, unread: true });
         // Shown as `verificationNote`, so a merchant can tell this from an ordinary expiry.

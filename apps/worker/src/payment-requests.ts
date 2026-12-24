@@ -13,6 +13,8 @@ export interface PaymentRequestInput {
 }
 
 export const isValidAmount = (a: string): boolean => AMOUNT.test(a) && Number(a) > 0;
+/** `04.50` as `4.50`: a typed leading zero is harmless, but the invoice request rule (core) refuses it. */
+export const withoutLeadingZeros = (a: string): string => a.replace(/^0+(?=\d)/, '');
 
 export function parsePaymentRequest(body: unknown, now: number): { ok: true; value: PaymentRequestInput } | { ok: false; message: string } {
   if (!body || typeof body !== 'object') return { ok: false, message: 'Send { title, description, amount, expiresAt }.' };
@@ -25,6 +27,7 @@ export function parsePaymentRequest(body: unknown, now: number): { ok: true; val
   if (b.amount !== null && b.amount !== undefined && b.amount !== '') {
     amount = typeof b.amount === 'string' ? b.amount.trim() : '';
     if (!isValidAmount(amount)) return { ok: false, message: 'The amount must be a number above zero, for example 25.00, or empty to let the payer choose.' };
+    amount = withoutLeadingZeros(amount);
   }
   let expiresAt: number | null = null;
   if (b.expiresAt !== null && b.expiresAt !== undefined && b.expiresAt !== '') {

@@ -123,7 +123,7 @@ export class WebhooksScreen implements Screen {
       doc,
       'tr',
       {},
-      el(doc, 'td', {}, el(doc, 'span', { class: 'mono cell-main url-cell', text: h.url })),
+      el(doc, 'td', {}, el(doc, 'span', { class: 'mono cell-main url-cell', text: h.urlHidden ? `${h.url}/…` : h.url })),
       el(doc, 'td', { class: 'muted small wrap', text: eventsSummary(h.events) }),
       el(doc, 'td', {}, pill(doc, h.enabled ? 'Enabled' : 'Disabled', h.enabled ? 'success' : 'outline')),
       el(doc, 'td', { class: 'muted', text: formatTime(h.createdAt) }),

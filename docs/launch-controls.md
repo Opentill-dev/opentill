@@ -231,7 +231,7 @@ binding gives 503). Reads need `canviewstoresettings`.
 | Route | |
 |---|---|
 | `POST /api/v1/stores/:id/webhooks` `{"url": "...", "events": ["InvoiceSettled"], "enabled": true}` | creates; `events` default `["*"]`; the response carries the `secret` **once** |
-| `GET /api/v1/stores/:id/webhooks`, `GET .../webhooks/:webhookId` | list, read (never the secret) |
+| `GET /api/v1/stores/:id/webhooks`, `GET .../webhooks/:webhookId` | list, read (never the secret). A viewer in the dashboard gets only the site of the URL, with `urlHidden: true` |
 | `PUT .../webhooks/:webhookId` `{"url"?, "events"?, "enabled"?}` | update or disable; enabling re-validates the stored URL |
 
 Unknown fields are refused (`secret` included: the server generates it), at most

@@ -77,7 +77,7 @@ export interface InvoiceRecord {
    * is not finalized.
    */
   reorgWatch?: { at: number; reason: string };
-  /** Consecutive agreed "unseen" checks while Settled. */
+  /** Consecutive agreed "unseen" checks while Settled or Confirming. */
   unseenStrikes?: number;
   /** False once the invoice has nothing left to watch (D1 `watching`). */
   watching?: boolean;
