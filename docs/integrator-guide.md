@@ -12,6 +12,7 @@ Lightning is not available. Everything below is derived from the code at
 
 Conventions: `$BASE` is the deployment's public URL, `$STORE` your store id,
 `$KEY` an API key. Errors are JSON `{ "code": "...", "message": "..." }`.
+A request body may be up to 64 KB (`413 payload-too-large`).
 
 **Code samples licence.** Opentill is AGPL-3.0-only. You may also use the code
 samples in this guide under the Zero-Clause BSD licence, so you can copy them
@@ -495,7 +496,7 @@ state machine's name.
 | Settled | `Settled` | `None`; `PaidOver` if overpaid; `PaidLate`; `Marked` if you marked it | confirmed to the store's `required_confirmations` and verified | `InvoiceSettled` |
 | Expired, nothing paid | `Expired` | `None` | not paid in time | `InvoiceExpired` |
 | Expired, partly paid | `Expired` | `PaidPartial` | expired with a partial payment | `InvoiceExpired` (`partiallyPaid: true`) |
-| Expired, paid late | `Expired` | `PaidLate` | payment arrived after expiry (watched for 24 h); **your decision** | `InvoiceReceivedPayment` (`afterExpiration`) |
+| Expired, paid late | `Expired` | `PaidLate` | payment arrived after expiry (watched for 24 h), or was still unconfirmed, or gone again after a reorg, 2 h after expiry; **your decision** | `InvoiceReceivedPayment` (`afterExpiration`) |
 | Expired, reorged | `Expired` | `PaymentReorged` | was **Settled**, its block left the best chain; **your decision** | `InvoicePaymentReorged` |
 | Held for approval | `New` | `None` (plus the `approval` field) | the store holds new invoices for an owner; no address, no payment | none at creation; `InvoiceApproved`, `InvoiceInvalid` (`declined`) or `InvoiceExpired` later |
 | Invalid | `Invalid` | `None`; `Marked` if you marked it | settlement reversed (the payment disappeared or dropped below the minimum), or you marked it Invalid | `InvoiceInvalid` |

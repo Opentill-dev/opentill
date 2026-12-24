@@ -15,6 +15,14 @@ Pull request numbers refer to the earlier private development repository, so the
 ### Fixed
 - Issuing an address asks a chain source that failed once more before giving up, so one slow answer no longer stops a payment.
 - On small screens the store switcher is shown when the user has several stores.
+- Point of sale: an expired sale that did receive money (partial, late or undone by a reorg) no longer reads "nothing was paid", and a partial payment on an open sale is shown.
+- An invoice whose payment had a confirmation, lost it in a reorg and never came back goes to merchant review 2 hours after expiry. It used to stay `Processing` for ever and could not be marked by hand.
+- The daily limit of 200 payment emails per store is counted apart for paid, attention and expired mails, so a busy day no longer silences "needs your attention".
+- Shop and payment request amounts typed with a leading zero (`04.50`) can be paid.
+
+### Security
+- Request bodies over 64 KB are refused with `413 payload-too-large` before they are parsed.
+- A viewer sees only the site of a webhook URL, not its path, which can hold a token (W-13). API keys are unchanged.
 
 ## [1.0.0] - not yet tagged
 

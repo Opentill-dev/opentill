@@ -8,7 +8,10 @@ import type { Env, WebhookJob } from './env';
 import { emailSender, ownerEmails, sendEmail } from './auth/email';
 import { logAlert } from './log';
 
-/** Mails per store per 24 hours: a leaked API key must not turn Opentill into a mail relay. */
+/**
+ * Mails per store per 24 hours, counted per group: a leaked API key must not turn Opentill into a mail relay, and
+ * neither a busy day nor visitors who make public invoices and never pay may use up the "needs your attention" mails.
+ */
 export const EMAIL_DAILY_CAP_PER_STORE = 200;
 
 export type MailKind = 'paid' | 'receipt' | 'attention' | 'expired';
@@ -72,7 +75,7 @@ export async function notifyByEmail(env: Env, job: WebhookJob): Promise<void> {
       if (kind === 'receipt' && !buyer) continue;
 
       const key = kind === 'paid' || kind === 'receipt' ? `${job.invoiceId}:${kind}` : `${job.invoiceId}:${kind}:${job.type}`;
-      if (!(await claim(env, job.storeId, key))) continue;
+      if (!(await claim(env, job.storeId, key, kind))) continue;
 
       let sent = false;
       try {
@@ -114,12 +117,16 @@ function attentionText(job: WebhookJob, ref: string, amount: string): string {
   }
 }
 
-/** True if this call won the claim. Over the daily cap, or already sent: false. */
-async function claim(env: Env, storeId: string, key: string): Promise<boolean> {
+/** The keys of `email_sent` (`<invoice>:<kind>...`) that count toward a mail's daily cap. Paid mails and receipts share one. */
+const capGroupSql = (kind: MailKind): string =>
+  kind === 'attention' || kind === 'expired' ? `key LIKE '%:${kind}:%'` : `key NOT LIKE '%:attention:%' AND key NOT LIKE '%:expired:%'`;
+
+/** True if this call won the claim. Over the daily cap of its group, or already sent: false. */
+async function claim(env: Env, storeId: string, key: string, kind: MailKind): Promise<boolean> {
   const now = Date.now();
-  const used = await env.DB.prepare('SELECT COUNT(*) AS n FROM email_sent WHERE store_id = ? AND created_at > ?').bind(storeId, now - 24 * 3600_000).first<{ n: number }>();
+  const used = await env.DB.prepare(`SELECT COUNT(*) AS n FROM email_sent WHERE store_id = ? AND created_at > ? AND ${capGroupSql(kind)}`).bind(storeId, now - 24 * 3600_000).first<{ n: number }>();
   if ((used?.n ?? 0) >= EMAIL_DAILY_CAP_PER_STORE) {
-    logAlert('email.daily_cap', 'a store reached its daily email cap; payment emails are paused for it', { storeId });
+    logAlert('email.daily_cap', 'a store reached a daily email cap; payment emails of this kind are paused for it', { storeId, kind });
     return false;
   }
   const r = await env.DB.prepare('INSERT OR IGNORE INTO email_sent (key, store_id, created_at) VALUES (?, ?, ?)').bind(key, storeId, now).run();

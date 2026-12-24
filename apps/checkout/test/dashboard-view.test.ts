@@ -1,3 +1,4 @@
+import type { GreenfieldAdditionalStatus } from '@opentill/core';
 import { describe, expect, it } from 'vitest';
 import { invoiceQueryString } from '../src/dashboard/api';
 import {
@@ -54,7 +55,7 @@ describe('number inputs', () => {
 });
 
 describe('invoice pills', () => {
-  it.each([
+  it.each<[string, GreenfieldAdditionalStatus, string, string]>([
     ['New', 'None', 'New', 'neutral'],
     ['New', 'PaidPartial', 'Underpaid', 'warning'],
     ['Processing', 'None', 'Processing', 'progress'],

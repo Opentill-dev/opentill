@@ -511,9 +511,13 @@ interface WebhookRow {
   created_at: number;
 }
 
-const present = (r: WebhookRow) => ({
+/**
+ * A webhook as its reader may see it. The path and query of the URL often hold a token, so a viewer gets the site only
+ * (audit W-13). An API key keeps the whole URL: a shop's connection check compares it with its own address.
+ */
+const present = (r: WebhookRow, fullUrl: boolean) => ({
   id: r.id,
-  url: r.url,
+  ...(fullUrl ? { url: r.url } : { url: originOf(r.url), urlHidden: true as const }),
   enabled: r.enabled === 1,
   events: JSON.parse(r.events) as string[],
   createdAt: r.created_at,
@@ -565,18 +569,28 @@ const hostOf = (url: string): string => {
   }
 };
 
+const originOf = (url: string): string => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return '';
+  }
+};
+const seesFullUrl = (c: Context<AdminEnv>): boolean => c.get('actor')?.kind === 'api-key' || c.get('role') === 'owner';
+
 storeAdmin.get('/stores/:storeId/webhooks', requirePermission(Policies.CanViewStoreSettings), async (c) => {
   const rows = await c.env.DB.prepare('SELECT id, url, events, enabled, created_at FROM webhooks WHERE store_id = ? ORDER BY created_at, id')
     .bind(c.get('storeId'))
     .all<WebhookRow>();
-  return c.json((rows.results ?? []).map(present));
+  const full = seesFullUrl(c);
+  return c.json((rows.results ?? []).map((r) => present(r, full)));
 });
 
 storeAdmin.get('/stores/:storeId/webhooks/:webhookId', requirePermission(Policies.CanViewStoreSettings), async (c) => {
   const row = await c.env.DB.prepare('SELECT id, url, events, enabled, created_at FROM webhooks WHERE id = ? AND store_id = ?')
     .bind(c.req.param('webhookId'), c.get('storeId'))
     .first<WebhookRow>();
-  return row ? c.json(present(row)) : err(c, 404, 'webhook-not-found', 'Webhook not found');
+  return row ? c.json(present(row, seesFullUrl(c))) : err(c, 404, 'webhook-not-found', 'Webhook not found');
 });
 
 storeAdmin.post('/stores/:storeId/webhooks', requirePermission(Policies.CanModifyStoreSettings), requireStepUp('strong'), async (c) => {

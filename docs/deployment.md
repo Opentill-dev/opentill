@@ -196,7 +196,7 @@ An owner can publish a price list at `/shop/<slug>` (dashboard, Settings, Shop p
 
 ### Email (sign-in links, security alerts and payment emails)
 
-Payment emails (migration 0022, [plan](email-notifications-plan.md)) use the same sender. Owners get "payment received" and "needs attention" mails (partial, late or reorged payments); "expired unpaid" and a shopper receipt (to the invoice's `buyerEmail`) are opt-in. Owners set all four in the dashboard under Settings, Email notifications. Each mail is sent once per invoice, a store is capped at 200 mails a day (`email.daily_cap` alert), and a failed send never delays settlement (`email.send_failed`).
+Payment emails (migration 0022, [plan](email-notifications-plan.md)) use the same sender. Owners get "payment received" and "needs attention" mails (partial, late or reorged payments); "expired unpaid" and a shopper receipt (to the invoice's `buyerEmail`) are opt-in. Owners set all four in the dashboard under Settings, Email notifications. Each mail is sent once per invoice, a store is capped at 200 mails a day for each of three groups: paid mails with receipts, attention mails, expired mails (`email.daily_cap` alert), and a failed send never delays settlement (`email.send_failed`).
 
 Merchant sign-in sends email for: sign-in links (the fallback to passkeys), the link that lets a user who has
 no passkey yet enrol the first one, the email approval of a wallet change, and **alerts to every store owner** about

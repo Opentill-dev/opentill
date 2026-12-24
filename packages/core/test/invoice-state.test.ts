@@ -115,6 +115,14 @@ describe('expiry and late payments', () => {
     expect(transition(s, { type: 'expire', at: EXP + 3 * DAY }).status).toBe('Confirming');
   });
 
+  it('CODE-06: a Confirming payment that is gone goes to review at the deadline, not before, and never settles by itself', () => {
+    const s = transition(inv(), obs(100_000, 1, false));
+    expect(transition(s, { type: 'expire', at: seenDeadline(s) - 1, paymentGone: true }).status).toBe('Confirming');
+    const gone = transition(s, { type: 'expire', at: seenDeadline(s), paymentGone: true });
+    expect(gone).toMatchObject({ status: 'Expired', paidLate: true, reviewReason: 'unconfirmed-at-deadline' });
+    expect(transition(gone, obs(100_000, 6, true, seenDeadline(s) + 1)).status).toBe('Expired');
+  });
+
   it('CODE-11: payment within 24h after expiry is Expired + PaidLate and waits for review', () => {
     let s = transition(inv(), { type: 'expire', at: EXP + EXPIRY_GRACE_MS });
     s = transition(s, obs(100_000, 0, false, EXP + DAY - 1));

@@ -20,7 +20,7 @@ export type PaymentMethod = 'onchain' | 'lightning';
 export type ReviewReason =
   /** Paid (in full) after expiry: the price lock may be stale (CHAIN-07, CODE-11). */
   | 'paid-late'
-  /** Paid before expiry but still unconfirmed at the Seen deadline (CODE-06). */
+  /** Paid before expiry but unconfirmed, or gone again after a reorg, at the Seen deadline (CODE-06). */
   | 'unconfirmed-at-deadline'
   /** The chain sources could not be read for the whole late window: nobody knows whether it was paid (M-04). */
   | 'chain-unreadable'
@@ -96,8 +96,12 @@ export type InvoiceEvent =
   | { type: 'reorged'; at: number }
   /** NWC lookup_invoice / payment_received reported the invoice paid. Ignored unless features.lightning. */
   | { type: 'lightning_paid'; amountSats: number; at: number }
-  /** `unread`: expired because the hold ran out, not because an agreed observation showed no payment. */
-  | { type: 'expire'; at: number; unread?: boolean }
+  /**
+   * `unread`: expired because the hold ran out, not because an agreed observation showed no payment.
+   * `paymentGone`: both sources repeatedly agree that a payment seen before is no longer there (with no confirmed
+   * conflict, which would be `onchain_dropped`). Only this lets a Confirming invoice pass its deadline.
+   */
+  | { type: 'expire'; at: number; unread?: boolean; paymentGone?: boolean }
   | { type: 'invalidate'; reason: string }
   /** Merchant decision on an Expired invoice (Greenfield POST .../status). */
   | { type: 'mark'; status: 'Settled' | 'Invalid'; at: number }
@@ -256,10 +260,12 @@ export function transition(
       if (s.status === 'Underpaid') return { ...s, status: 'Expired', paidPartial: true, ...unread };
       // A 0-conf payment gets until the Seen deadline to confirm; after that it
       // is handled as late: Expired, PaidLate, merchant review (CODE-06).
-      if (s.status === 'Seen' && e.at >= seenDeadline(s)) {
+      // The same for a payment that had a confirmation, lost it in a reorg and did not come back: without this the
+      // invoice stayed Processing for ever and could not be marked by hand.
+      if ((s.status === 'Seen' || (s.status === 'Confirming' && e.paymentGone)) && e.at >= seenDeadline(s)) {
         return { ...s, status: 'Expired', paidLate: true, reviewReason: 'unconfirmed-at-deadline' };
       }
-      // Confirming has at least one agreed confirmation and may complete.
+      // Confirming otherwise has at least one agreed confirmation and may complete.
       return s;
     }
 

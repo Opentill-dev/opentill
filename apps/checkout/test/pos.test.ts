@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { newInvoice, toGreenfield, transition, type InvoiceState } from '@opentill/core';
 import { decimalsFor, pressKey, saleStatus } from '../src/dashboard/pos';
 
 const type = (keys: string, d = 2) => [...keys].reduce((a, k) => pressKey(a, k === '<' ? 'back' : k, d), '');
@@ -22,12 +23,26 @@ describe('keypad', () => {
 
 describe('sale status', () => {
   it('reads plainly for the cashier', () => {
-    const s = (status: string, additionalStatus = 'None') => saleStatus({ status, additionalStatus });
+    const s = (status: string) => saleStatus({ status, additionalStatus: 'None' });
     expect(s('New')).toEqual({ text: 'Waiting for payment', tone: 'waiting' });
     expect(s('Processing').tone).toBe('seen');
     expect(s('Settled')).toEqual({ text: 'Paid', tone: 'paid' });
-    expect(s('Expired').text).toBe('Expired, nothing was paid');
-    expect(s('Expired', 'PaidPartially').text).toContain('partial payment');
     expect(s('Invalid').tone).toBe('bad');
+  });
+  // The states come from the core, not typed by hand: the screen once looked for a name the server never sends.
+  it('never says nothing was paid when money arrived', () => {
+    const now = Date.UTC(2026, 11, 24);
+    const open = newInvoice({ amountSats: 100_000, expiresAt: now + 900_000 });
+    const pay = (s: InvoiceState, totalSats: number, at: number, final = false) =>
+      transition(s, { type: 'onchain_observed', totalSats, confirmations: final ? 2 : 0, final, at });
+    const expire = (s: InvoiceState) => transition(s, { type: 'expire', at: now + 1_000_000 });
+    const text = (s: InvoiceState) => saleStatus(toGreenfield(s)).text;
+
+    expect(text(pay(open, 50_000, now))).toMatch(/^Partial payment received/);
+    expect(text(expire(pay(open, 50_000, now)))).toMatch(/^Expired after a partial payment/);
+    expect(text(pay(expire(open), 100_000, now + 1_100_000, true))).toMatch(/^Payment seen, but too late/);
+    expect(text(transition(pay(open, 100_000, now, true), { type: 'reorged', at: now }))).toMatch(/^The payment was undone/);
+    expect(text(expire(open))).toMatch(/^Expired, no payment seen/);
+    expect(saleStatus({ ...toGreenfield(expire(open)), verificationNote: 'sources down' }).text).toMatch(/could not be checked/);
   });
 });

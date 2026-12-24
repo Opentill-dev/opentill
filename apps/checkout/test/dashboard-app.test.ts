@@ -1053,7 +1053,7 @@ describe('point of sale', () => {
     await sale(() => now);
     const polls = () => calls.filter((c) => c.method === 'GET' && c.url.endsWith(`/invoices/${INV.id}`)).length;
     expect(text('pos-sale-status')).toBe('Waiting for payment');
-    now = { status: 'New', additionalStatus: 'PaidPartially' };
+    now = { status: 'New', additionalStatus: 'PaidPartial' };
     await tick();
     expect(text('pos-sale-status')).toMatch(/Partial payment/);
     now = { status: 'Processing' };

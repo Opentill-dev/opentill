@@ -50,8 +50,8 @@ message per invoice and kind (idempotent, so a retry never sends twice), with th
 webhooks. A failed or missing sender never blocks or delays settlement; it raises `email.send_failed`.
 
 **Abuse limits.** The shopper address only comes from the merchant or the shop's API call, never from the checkout page,
-and gets at most one receipt per invoice. Per-store daily cap (default 200) so a leaked API key cannot turn Opentill
-into a mail relay. Plain text only, no tracking pixels, no links other than to Opentill.
+and gets at most one receipt per invoice. Per-store daily cap (200) so a leaked API key cannot turn Opentill
+into a mail relay, counted apart for paid mails with receipts, attention mails and expired mails, so none silences another. Plain text only, no tracking pixels, no links other than to Opentill.
 
 **Settings.** A "Notifications" panel in the dashboard settings (owner only, step-up like other sensitive settings, audit
 event `notifications_changed`). Migration 0022 adds the per-store flags. Owners are the only recipients in this round;

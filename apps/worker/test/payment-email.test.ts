@@ -108,6 +108,24 @@ describe('sending', () => {
     expect(h.emails).toHaveLength(0);
   });
 
+  it('a used-up cap of paid or expired mails does not silence the warnings, and the other way round', async () => {
+    const id = await invoice();
+    h.db.prepare('UPDATE stores SET notify_expired = 1 WHERE id = ?').run(STORE);
+    const ins = h.db.prepare('INSERT INTO email_sent (key, store_id, created_at) VALUES (?, ?, ?)');
+    for (let i = 0; i < EMAIL_DAILY_CAP_PER_STORE; i++) ins.run(`x${i}:expired:InvoiceExpired`, STORE, Date.now());
+    await notifyByEmail(h.env, job(id, 'InvoiceExpired', { partiallyPaid: false }));
+    expect(h.emails).toHaveLength(0);
+    await notifyByEmail(h.env, job(id, 'InvoiceSettled', {}, 2));
+    expect(h.emails).toHaveLength(1);
+    for (let i = 0; i < EMAIL_DAILY_CAP_PER_STORE; i++) ins.run(`x${i}:paid`, STORE, Date.now());
+    await notifyByEmail(h.env, job(id, 'InvoicePaymentReorged', {}, 3));
+    expect(h.emails).toHaveLength(2);
+    expect(h.emails[1]!.subject).toContain('Needs your attention');
+    for (let i = 0; i < EMAIL_DAILY_CAP_PER_STORE; i++) ins.run(`x${i}:attention:InvoiceInvalid`, STORE, Date.now());
+    await notifyByEmail(h.env, job(await invoice(), 'InvoicePaymentReorged', {}, 3));
+    expect(h.emails).toHaveLength(2); // still capped
+  });
+
   it('does nothing without an email sender', async () => {
     const id = await invoice();
     const env = { ...h.env, EMAIL: undefined };

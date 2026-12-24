@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHarness, STORE, type Harness } from './harness';
 import { ownerWithPasskey } from './auth-helpers';
+import { MAX_BODY_BYTES } from '../src/app';
 import { parseShopConfig } from '../src/shop';
 
 const session = (p: string) => `/session/v1/stores/${STORE}/${p}`;
@@ -118,5 +119,27 @@ describe('the public page', () => {
     const ins = h.db.prepare('INSERT INTO shop_items (id, store_id, name, amount, position) VALUES (?, ?, ?, ?, ?)');
     for (let n = 0; n < 23; n++) ins.run(crypto.randomUUID(), STORE, `x${n}`, '1', n + 1);
     expect(() => ins.run(crypto.randomUUID(), STORE, 'one too many', '1', 99)).toThrow(/limit/);
+  });
+});
+
+describe('prices with leading zeros', () => {
+  it('are saved without them, and one saved before that rule can be bought', async () => {
+    const { b } = await publish([{ name: 'Coffee', amount: '00.0015' }]);
+    const item = ((await (await b.fetch(session('shop'))).json()) as { items: Array<{ id: string; amount: string }> }).items[0]!;
+    expect(item.amount).toBe('0.0015');
+    h.db.prepare("UPDATE shop_items SET amount = '00.0015' WHERE id = ?").run(item.id);
+    expect((await shopper('corner-shop', '/buy', { method: 'POST', body: JSON.stringify({ itemId: item.id }) })).status).toBe(200);
+    expect(h.db.prepare('SELECT amount, amount_sats FROM invoices').get()).toEqual({ amount: '0.0015', amount_sats: 150_000 });
+  });
+});
+
+describe('request size', () => {
+  it('a body over the limit is refused before it is parsed, with and without a Content-Length', async () => {
+    const body = JSON.stringify({ itemId: 'x'.repeat(MAX_BODY_BYTES) });
+    for (const headers of [{}, { 'content-length': String(body.length) }]) {
+      const res = await shopper('corner-shop', '/buy', { method: 'POST', body, headers });
+      expect(res.status).toBe(413);
+      expect(await res.json()).toMatchObject({ code: 'payload-too-large' });
+    }
   });
 });
