@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 808" width="1200" height="808" role="img" aria-labelledby="t d">
 <title id="t">Opentill roadmap</title>
-<desc id="d">Done: core, API, login, launch controls, dashboard, shop page, payment links, emails, signet rehearsal. Now: tiny mainnet payments on the operator's own store. Next: one merchant with a hard cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server.</desc>
+<desc id="d">Done: core, API, login, launch controls, dashboard, shop page, payment links, emails, signet rehearsal. Now: small mainnet payments on the operator's own store; first real customer payment received; one payment settled with no manual step is the gate for 1.0.0; chain and price sources that survive rate limits. Next: one merchant with a hard cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server.</desc>
 <rect width="1200" height="808" rx="14" fill="#F4F6F5"/>
 <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="36" y="56" font-size="26" font-weight="700" fill="#14201D">Opentill roadmap</text>
@@ -52,13 +52,21 @@
 <text x="340" y="178" font-size="13.5" font-weight="600" fill="#14201D">Stage 2 (now)</text>
 <rect x="324" y="205" width="264" height="77" rx="8" fill="#FFFFFF" stroke="#D5DCD9"/>
 <rect x="324" y="205" width="4" height="77" rx="2" fill="#B45309"/>
-<text x="340" y="227" font-size="13.5" font-weight="400" fill="#14201D">Tiny mainnet payments on the</text>
+<text x="340" y="227" font-size="13.5" font-weight="400" fill="#14201D">Small mainnet payments on the</text>
 <text x="340" y="246" font-size="13.5" font-weight="400" fill="#14201D">operator&#x27;s own store, with</text>
 <text x="340" y="265" font-size="13.5" font-weight="400" fill="#14201D">manual invoice approval</text>
 <rect x="324" y="292" width="264" height="58" rx="8" fill="#FFFFFF" stroke="#D5DCD9"/>
-<rect x="324" y="292" width="4" height="58" rx="2" fill="#B45309"/>
-<text x="340" y="314" font-size="13.5" font-weight="400" fill="#14201D">Gate for 1.0.0: one real payment</text>
-<text x="340" y="333" font-size="13.5" font-weight="400" fill="#14201D">through to settled</text>
+<rect x="324" y="292" width="4" height="58" rx="2" fill="#0B6B5C"/>
+<text x="340" y="314" font-size="13.5" font-weight="400" fill="#14201D">Done: first real customer</text>
+<text x="340" y="333" font-size="13.5" font-weight="400" fill="#14201D">payment received</text>
+<rect x="324" y="360" width="264" height="58" rx="8" fill="#FFFFFF" stroke="#D5DCD9"/>
+<rect x="324" y="360" width="4" height="58" rx="2" fill="#B45309"/>
+<text x="340" y="382" font-size="13.5" font-weight="400" fill="#14201D">Gate for 1.0.0: one payment</text>
+<text x="340" y="401" font-size="13.5" font-weight="400" fill="#14201D">settled with no manual step</text>
+<rect x="324" y="428" width="264" height="58" rx="8" fill="#FFFFFF" stroke="#D5DCD9"/>
+<rect x="324" y="428" width="4" height="58" rx="2" fill="#B45309"/>
+<text x="340" y="450" font-size="13.5" font-weight="400" fill="#14201D">Chain and price sources that</text>
+<text x="340" y="469" font-size="13.5" font-weight="400" fill="#14201D">survive rate limits</text>
 <circle cx="620" cy="130" r="8" fill="#F4F6F5" stroke="#5B6B66" stroke-width="2"/>
 <text x="612" y="114" font-size="17" font-weight="700" fill="#14201D">Next</text>
 <rect x="612" y="156" width="264" height="77" rx="8" fill="#FFFFFF" stroke="#D5DCD9"/>
