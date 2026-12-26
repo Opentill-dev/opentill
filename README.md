@@ -259,7 +259,7 @@ codes are in the [integrator guide](docs/integrator-guide.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap-dark.svg">
-  <img alt="Opentill roadmap. Done: watch-only core, chain verification, Greenfield API, passkey login, launch controls, dashboard, shop page, payment links, emails. Now: tiny mainnet payments on the operator's own store. Next: one merchant with a hard invoice cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server." src="docs/assets/roadmap-light.svg" width="900">
+  <img alt="Opentill roadmap. Done: watch-only core, chain verification, Greenfield API, passkey login, launch controls, dashboard, shop page, payment links, emails. Now: mainnet payments on the operator's own store; the first real customer payment has been received, and settling one automatically is the gate for 1.0.0. Next: one merchant with a hard invoice cap. Later: raised limits and public onboarding, remaining audit findings, Lightning, Silent Payments, MCP server." src="docs/assets/roadmap-light.svg" width="900">
 </picture>
 
 <details>
@@ -278,7 +278,10 @@ codes are in the [integrator guide](docs/integrator-guide.md).
 - [x] Payment links (payment requests)
 
 **Now**
-- [ ] Stage 2: tiny mainnet payments on the operator's own store (live with manual invoice approval; one real payment through to settled is the gate for tagging 1.0.0)
+- [ ] Stage 2: small mainnet payments on the operator's own store (live with manual invoice approval)
+  - [x] First real customer payment received, straight into the store's own wallet (December 2026)
+  - [ ] One real payment through to settled, with no manual step (the gate for tagging 1.0.0)
+  - [ ] Chain and price sources that keep working when a public server limits requests
 
 **Done, with a note**
 - [x] Signet rehearsal (stage 1): settlement, underpayment, expiry, late payment, kill switch, webhook retry and restore were done; the 48-hour quiet period was skipped by the operator's decision ([production-deploy.md](docs/production-deploy.md))
